@@ -465,18 +465,29 @@ function Show-Version([string]$tag){
 function Cannot-Check {$UpdateText.Text="暂时无法获取版本。请稍后重试，或直接查看发布记录。";Stop-UpdateCheck}
 $script:updateTimer.add_Tick({
  if(!$script:checkTask -or !$script:checkTask.IsCompleted){return}
- try{$answer=$script:checkTask.GetAwaiter().GetResult() | ConvertFrom-Json;Show-Version $answer.tag_name}catch{Cannot-Check}finally{Stop-UpdateCheck}
+ $response=$null
+ try{
+  $response=$script:checkTask.GetAwaiter().GetResult()
+  $location=$response.Headers.Location
+  if([int]$response.StatusCode -notin 301,302,303,307,308 -or !$location){throw "未收到正式版地址"}
+  $uri=[Uri]::new([Uri]($script:hub+"/releases/latest"),$location)
+  $prefix=$script:hub+"/releases/tag/"
+  if(!$uri.AbsoluteUri.StartsWith($prefix,[StringComparison]::Ordinal)){throw "不是本项目的版本地址"}
+  Show-Version $uri.AbsoluteUri.Substring($prefix.Length)
+ }catch{Cannot-Check}finally{if($response){$response.Dispose()};Stop-UpdateCheck}
 })
 $CheckLatest.add_Click({
  if($script:checkTask){return}
  $CheckLatest.IsEnabled=$false;$UpdateText.Text="正在查询最新版本…";$SeeReleases.Content="查看发布记录  ↗"
  try{
   Add-Type -AssemblyName System.Net.Http
-  $script:updateClient=[Net.Http.HttpClient]::new()
+  $handler=[Net.Http.HttpClientHandler]::new()
+  $handler.AllowAutoRedirect=$false
+  $script:updateClient=[Net.Http.HttpClient]::new($handler)
   $script:updateClient.Timeout=[TimeSpan]::FromSeconds(9)
   $script:updateClient.MaxResponseContentBufferSize=1048576
   $script:updateClient.DefaultRequestHeaders.UserAgent.ParseAdd("RDR2GM/"+$appInfo.version)
-  $script:checkTask=$script:updateClient.GetStringAsync("https://api.github.com/repos/"+$appInfo.slug+"/releases/latest")
+  $script:checkTask=$script:updateClient.GetAsync(($script:hub+"/releases/latest"),[Net.Http.HttpCompletionOption]::ResponseHeadersRead)
   $script:updateTimer.Start()
  }catch{Cannot-Check}
 })
@@ -745,6 +756,19 @@ function Test-Interaction {
   if($hicon -eq [IntPtr]::Zero){throw "window icon missing: $kind"}
  }
  Write-Output "window icons, comparison and DX12/Vulkan OK"
+ if($env:RDR2GM_CHECK_RELEASE -eq "1"){
+  $CheckLatest.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
+  if(!$script:checkTask){throw $UpdateText.Text}
+  $frameUpdate=[Windows.Threading.DispatcherFrame]::new()
+  $deadline=[Diagnostics.Stopwatch]::StartNew()
+  $checkEnd=[Windows.Threading.DispatcherTimer]::new()
+  $checkEnd.Interval=[TimeSpan]::FromMilliseconds(120)
+  $checkEnd.add_Tick({if(!$script:checkTask -or $deadline.Elapsed.TotalSeconds -gt 12){$frameUpdate.Continue=$false}})
+  $checkEnd.Start()
+  try{[Windows.Threading.Dispatcher]::PushFrame($frameUpdate)}finally{$checkEnd.Stop()}
+  if(!$CheckLatest.IsEnabled -or $UpdateText.Text -notmatch "^(当前已是最新正式版|当前版本高于最新正式版|发现新版本)"){throw $UpdateText.Text}
+  Write-Output ("release page: "+$UpdateText.Text)
+ }
  $testVersion=[version]$appInfo.version
  $nextVersion="v$($testVersion.Major).$($testVersion.Minor+1).0"
  Show-Version $nextVersion;if(!$UpdateText.Text.Contains($nextVersion.Substring(1))){throw "version ordering"}

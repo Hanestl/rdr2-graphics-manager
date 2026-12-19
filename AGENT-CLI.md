@@ -3,7 +3,7 @@
 适用于可执行文件所在版本。通过 `agent help` 获取本机内嵌副本，`help` 列出命令。以下为 Windows PowerShell 示例，先将 `$exe` 设为用户提供的实际路径。所有参数独立传递，不拼接命令文本。
 
 ```powershell
-$exe = (Resolve-Path '.\RDR2GM-0.10.0.exe').Path
+$exe = (Resolve-Path '.\RDR2GM-0.10.1.exe').Path
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 function Invoke-Rdr2GM {
   $reply = & $exe @args 2>&1 | Out-String

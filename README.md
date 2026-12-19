@@ -26,7 +26,7 @@
 
 按 `F1` →「与 AI 协作」，选择均衡、流畅优先或画质优先，将提示词发给能在本机运行命令的 AI 助手。提示词含本机程序路径，管理器不会连接 AI 服务。
 
-PowerShell：`& .\RDR2GM-0.10.0.exe agent help | Out-String` 读取内嵌指南，`help` 返回命令表。请先预览并核对差异，详见[分步示例](AGENT-CLI.md)。
+PowerShell：`& .\RDR2GM-0.10.1.exe agent help | Out-String` 读取内嵌指南，`help` 返回命令表。请先预览并核对差异，详见[分步示例](AGENT-CLI.md)。
 
 ## 适用范围与开发
 

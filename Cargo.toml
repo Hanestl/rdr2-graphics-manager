@@ -1,6 +1,6 @@
 [package]
 name = "rdr2gm"
-version = "0.10.0"
+version = "0.10.1"
 repository = "https://github.com/Hanestl/rdr2-graphics-manager"
 edition = "2024"
 publish = false
