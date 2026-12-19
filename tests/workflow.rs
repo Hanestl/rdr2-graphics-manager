@@ -126,3 +126,61 @@ fn recycle_preserves_both_versions_and_never_overwrites() {
     assert!(store::recycled(&home).unwrap().is_empty());
     fs::remove_dir_all(home).unwrap();
 }
+
+#[test]
+fn recovery_preview_checks_both_files_and_handles_unreadable_live_xml() {
+    let home = std::env::temp_dir().join(format!(
+        "rdr2gm-preview-{}-{}",
+        std::process::id(),
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    fs::create_dir(&home).unwrap();
+    let live = home.join("system.xml");
+    let raw = "<rage__fwuiSystemSettingsCollection><version value='37'/><graphics><textureQuality>kSettingLevel_Low</textureQuality></graphics></rage__fwuiSystemSettingsCollection>";
+    let changed = raw.replace("Low", "High");
+    fs::write(&live, raw).unwrap();
+    let rev = edit::revision(raw);
+    let backup = deploy::backup(&home, &live, &rev).unwrap();
+    let ids = deploy::list(&home).unwrap();
+    let id = ids[0].as_str();
+    let same = deploy::restore_preview(&home, &live, id, &rev).unwrap();
+    assert_eq!(same["identical"], true);
+    let formatted = format!("{raw}\n");
+    fs::write(&live, &formatted).unwrap();
+    let pretty = deploy::restore_preview(&home, &live, id, &edit::revision(&formatted)).unwrap();
+    assert_eq!(pretty["identical"], false);
+    assert_eq!(pretty["diff"]["count"], 0);
+    fs::write(&live, &changed).unwrap();
+    let current = edit::revision(&changed);
+    let p = deploy::restore_preview(&home, &live, id, &current).unwrap();
+    assert_eq!(p["diff"]["count"], 1);
+    let source = p["backupRevision"].as_str().unwrap();
+    fs::write(&backup, &changed).unwrap();
+    assert_eq!(
+        deploy::restore(&home, &live, id, source, &current)
+            .unwrap_err()
+            .0,
+        "CONFLICT"
+    );
+    assert_eq!(fs::read_to_string(&live).unwrap(), changed);
+    fs::write(&backup, raw).unwrap();
+    fs::write(&live, "<broken>").unwrap();
+    assert_eq!(
+        deploy::restore(&home, &live, id, source, &current)
+            .unwrap_err()
+            .0,
+        "CONFLICT"
+    );
+    assert_eq!(deploy::list(&home).unwrap().len(), 1);
+    let damaged = deploy::live_revision(&live).unwrap();
+    let rescue = deploy::restore_preview(&home, &live, id, &damaged).unwrap();
+    assert_eq!(rescue["currentReadable"], false);
+    assert!(rescue["diff"].is_null());
+    let copy = deploy::restore(&home, &live, id, source, &damaged).unwrap();
+    assert_eq!(fs::read_to_string(copy).unwrap(), "<broken>");
+    assert_eq!(fs::read_to_string(&live).unwrap(), raw);
+    fs::remove_dir_all(home).unwrap();
+}

@@ -57,17 +57,18 @@ fn deployment(home: &std::path::Path, args: &[&str]) -> Result<Value> {
             let file = deploy::backup(home, &target, revision)?;
             Ok(json!({"ok":true, "backup":file}))
         }
-        ["restore", id, revision] => {
-            let source = deploy::backup_path(home, id)?;
-            let backup = deploy::restore(
-                home,
-                &target,
-                id,
-                &deploy::live_revision(&source)?,
-                revision,
-            )?;
+        ["restore", "preview", id, revision] => {
+            deploy::restore_preview(home, &target, id, revision)
+        }
+        ["restore", id, revision, source_revision] => {
+            let backup = deploy::restore(home, &target, id, source_revision, revision)?;
             Ok(json!({"ok":true, "backup":backup}))
         }
+        ["restore", ..] => Err(Error(
+            "PREVIEW_REQUIRED",
+            "请先运行 restore preview BACKUP_ID LIVE_REV，再使用返回的 backupRevision 确认恢复。"
+                .into(),
+        )),
         ["protection", revision, action @ ("lock" | "unlock")] => {
             deploy::set_readonly(home, &target, revision, *action == "lock")?;
             Ok(json!({"ok":true,"readonly":*action == "lock"}))
@@ -161,7 +162,7 @@ fn run() -> Result<Value> {
                 "draft save REV [PATH=VALUE ...] --profile NAME",
                 "draft save-as REV NAME [PATH=VALUE ...]",
                 "apply preview NAME LIVE_REV PROFILE_REV", "apply NAME LIVE_REV PROFILE_REV keep",
-                "backup list", "backup create LIVE_REV", "restore BACKUP_ID LIVE_REV",
+                "backup list", "backup create LIVE_REV", "restore preview BACKUP_ID LIVE_REV", "restore BACKUP_ID LIVE_REV BACKUP_REV",
                 "protection LIVE_REV lock|unlock"
             ],
             "choices":"menu.items[].choices",

@@ -3,7 +3,7 @@
 适用于可执行文件所在版本。通过 `agent help` 获取本机内嵌副本，`help` 列出命令。以下为 Windows PowerShell 示例，先将 `$exe` 设为用户提供的实际路径。所有参数独立传递，不拼接命令文本。
 
 ```powershell
-$exe = (Resolve-Path '.\RDR2GM-0.11.0.exe').Path
+$exe = (Resolve-Path '.\RDR2GM-0.12.0.exe').Path
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 function Invoke-Rdr2GM {
   $reply = & $exe @args 2>&1 | Out-String
@@ -41,7 +41,9 @@ $before.changes | ConvertTo-Json -Depth 8
 ```
 
 5. 只有用户确认这份差异后才能执行 `Invoke-Rdr2GM apply $name $m.liveRevision $saved.revision keep`。没有变化时跳过。保留返回的 `backup`，再运行 `Invoke-Rdr2GM workspace` 检查实际结果。不能宣称未实测的帧率或渲染效果。
-6. `Invoke-Rdr2GM backup list` 返回 `backups` 和 `liveRevision`。`Invoke-Rdr2GM restore $id $liveRevision` 会恢复整个备份，`Invoke-Rdr2GM protection $liveRevision lock` 或 `unlock` 会改只读属性，须先解释并取得授权。需要手动备份时用 `Invoke-Rdr2GM backup create $liveRevision`。
+6. `$b = Invoke-Rdr2GM backup list` 返回 `backups` 和 `liveRevision`。请玩家选定备份编号 `$id`，用 `$p = Invoke-Rdr2GM restore preview $id $b.liveRevision` 预览整份配置。`identical` 为真则停止。`currentReadable` 为假表示当前配置已损坏，不能逐项比较；否则展示 `$p.diff.changes`。即使差异为零，文件也可能有其他不同。
+7. 说明整份恢复会覆盖设备、分辨率、API 等设置，取得玩家对这份预览的明确授权后执行 `Invoke-Rdr2GM restore $id $p.liveRevision $p.backupRevision`。0.12 起缺少备份版本号的旧命令会被拒绝。冲突时重新列出、预览并取得确认。
+8. `Invoke-Rdr2GM protection $b.liveRevision lock` 或 `unlock` 会改只读属性，须先解释并取得授权。手动备份用 `Invoke-Rdr2GM backup create $b.liveRevision`。
 
 ## 整理方案
 

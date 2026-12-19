@@ -339,6 +339,28 @@ pub fn apply(
     deploy(home, target, &live, &path, &profile, draft.raw.as_bytes())
 }
 
+/// Pin both inputs, even when the current XML is damaged or only formatting differs.
+pub fn restore_preview(
+    home: &Path,
+    target: &Path,
+    id: &str,
+    target_revision: &str,
+) -> Result<serde_json::Value> {
+    crate::guard::ensure_idle()?;
+    let source = bytes(&backup_path(home, id)?)?;
+    let backup = xml(&source)?;
+    let live = expected(target, target_revision)?;
+    let current = xml(&live).ok();
+    let diff = current
+        .as_ref()
+        .map(|s| crate::config::diff(&s.fields, &backup.fields));
+    Ok(serde_json::json!({
+        "id": id, "liveRevision": target_revision, "backupRevision": revision(&source),
+        "identical": source == live, "currentReadable": current.is_some(),
+        "backupBytes": source.len(), "liveBytes": live.len(), "diff": diff
+    }))
+}
+
 pub fn restore(
     home: &Path,
     target: &Path,

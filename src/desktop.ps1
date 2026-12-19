@@ -53,7 +53,7 @@ try {
 <Button Name="Protection" Content="切换只读…"/>
 <Button Name="MakeBackup" Content="备份当前游戏配置"/>
 <Button Name="BackupList" Content="查看可恢复的备份"/>
-<StackPanel Name="Archive" Visibility="Collapsed"><ListBox Name="Backups" MaxHeight="145" AutomationProperties.Name="按时间倒序排列的备份"/><Button Name="Restore" Content="恢复所选备份…"/></StackPanel></StackPanel></ScrollViewer></Border></Grid>
+<StackPanel Name="Archive" Visibility="Collapsed"><ListBox Name="Backups" MaxHeight="145" AutomationProperties.Name="按时间倒序排列的备份"/><Button Name="Restore" Content="预览所选备份…"/></StackPanel></StackPanel></ScrollViewer></Border></Grid>
 <Grid Grid.Column="1"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
 <DockPanel Margin="0,0,0,7"><Button DockPanel.Dock="Right" Name="Find" Content="搜索…" ToolTip="Ctrl+F"/><ListBox Name="Nav" ScrollViewer.VerticalScrollBarVisibility="Disabled"><ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel></ListBox></DockPanel>
 <DockPanel Grid.Row="1" Name="SearchBar" Visibility="Collapsed" Margin="0,0,0,9"><Button Name="Clear" Content="收起  Esc" DockPanel.Dock="Right"/><TextBox Name="Search" ToolTip="在当前分类中搜索中文、英文、分组或 XML 字段，空格分隔多个关键词"/></DockPanel>
@@ -124,7 +124,7 @@ try {
       <TextBlock Style="{StaticResource body}" Text="「游戏当前配置」会自动读取现有设置。想原样保留，打开「方案与工具」点「从当前设置创建方案…」。调过画质后按 Ctrl+S 保存；想保留旧方案，用 Ctrl+Shift+S 另存。"/>
       <TextBlock Style="{StaticResource chapter}" Text="移走最后一套方案会影响游戏吗？"/>
       <TextBlock Style="{StaticResource body}" Text="不会。管理器会切回「游戏当前配置」。要找回方案，进「方案回收站」选中记录，确认名称后恢复。恢复方案只把它放回列表，恢复游戏备份才会替换游戏配置。"/>
-      <TextBlock Style="{StaticResource chapter}" Text="保留一套满意的设置"/><TextBlock Style="{StaticResource body}" Text="用 Ctrl+Shift+S 另存一份再试新设置。管理器会在应用前备份当前配置，可在「方案与工具」中恢复。恢复会替换整份配置。"/>
+      <TextBlock Style="{StaticResource chapter}" Text="恢复前，先看会改变什么"/><TextBlock Style="{StaticResource body}" Text="在「方案与工具」查看备份，按本地时间选择一份，点「预览所选备份…」核对当前值和恢复后的值。恢复会替换整份配置，包含分辨率和图形 API。操作前会自动保留一份当前配置。"/>
       <TextBlock Style="{StaticResource chapter}" Text="游戏里改了却存不住？"/><TextBlock Style="{StaticResource body}" Text="检查只读保护。要让游戏保存新设置，先退出游戏，再在「方案与工具」中解除只读。移动管理器时，记得带上旁边的 rdr2gm-data 文件夹，里面有你的方案和备份。"/>
       <TextBlock Style="{StaticResource chapter}" Text="常用快捷键"/><TextBlock Style="{StaticResource body}" Text="↑ ↓  选择设置　　← →  调档　　Ctrl+F  搜索&#10;Ctrl+Z  撤销　　Ctrl+Y  重做　　Esc  返回　　F1  帮助"/>
      </StackPanel>
@@ -194,7 +194,7 @@ function UpdateBar {
  $Compare.IsEnabled=$script:activePlan.StartsWith("方案：") -and !$n
  $liveReady=(!$n -and !$script:conflict -and $script:liveRevision -and $script:revision)
  $ApplyPlan.IsEnabled=($liveReady -and $script:activePlan.StartsWith("方案："))
- $MakeBackup.IsEnabled=$Protection.IsEnabled=$liveReady;$Restore.IsEnabled=($liveReady -and $null -ne $Backups.SelectedItem)
+ $BackupList.IsEnabled=$MakeBackup.IsEnabled=$Protection.IsEnabled=$liveReady;$Restore.IsEnabled=($liveReady -and $null -ne $Backups.SelectedItem)
  $LiveState.Text=if($script:conflict){"版本冲突 · 请重新读取"}elseif(!$script:liveRevision){"游戏配置状态未知"}elseif($script:liveReadonly){"游戏配置 · 已设为只读"}else{"游戏配置 · 可写"}
  $Protection.Content=if($script:liveReadonly){"解除游戏配置只读…"}else{"将游戏配置设为只读…"}
  if($script:conflict){$Save.IsEnabled=$SaveAs.IsEnabled=$Compare.IsEnabled=$false;$Dirty.Text="版本冲突 · $n 项未保存"}
@@ -590,9 +590,13 @@ function Format-Difference($delta){
  Add-ReviewRow $label $from $to
 }
 function Close-Review {
+ $returnToBackups=$Archive.Visibility -eq "Visible" -and $ReviewHeading.Text -in "恢复备份","无需恢复"
  $BinRows.Visibility="Collapsed";$BinRows.Items.Clear()
  $Naming.Visibility="Collapsed";$script:writeRequest=$null;$Review.Visibility="Collapsed";$Workspace.IsEnabled=!$script:blocked
- if($ToolPanel.Visibility -eq "Visible"){[void]$Plans.Focus()}else{Focus-Row}
+ if($ToolPanel.Visibility -ne "Visible"){Focus-Row;return}
+ if($returnToBackups){
+  [void]$Backups.Focus();$Backups.ScrollIntoView($Backups.SelectedItem);$Archive.BringIntoView()
+ }else{[void]$Plans.Focus()}
 }
 function Open-Review($heading,$hint,$body,$words=$null,$warning=""){
  $BinRows.Visibility="Collapsed";$BinRows.Items.Clear()
@@ -623,11 +627,45 @@ function Ensure-LiveVersion {
  if(!$script:liveRevision -or $script:liveRevision -cne $snapshot.liveRevision -or $script:liveReadonly -ne $snapshot.liveReadonly){Set-Conflict;throw "游戏配置或只读状态已变化，请重新读取。"}
  return $snapshot
 }
+function Backup-Label([string]$id){
+ try {
+  $ms=[long]$id.Substring(7,14)
+  return [DateTimeOffset]::FromUnixTimeMilliseconds($ms).ToLocalTime().ToString("yyyy-MM-dd  HH:mm:ss.fff")
+ }catch{return $id}
+}
+function Fill-Backups($list,$ids){
+ $list.Items.Clear()
+ foreach($id in $ids){
+  $cell=[Windows.Controls.ListBoxItem]::new();$cell.Tag=$id
+  $cell.Content=Backup-Label $id;$cell.ToolTip=$id
+  [void]$list.Items.Add($cell)
+ }
+ if($list.Items.Count){$list.SelectedIndex=0;$list.ScrollIntoView($list.SelectedItem)}
+}
+function Review-Backup($p){
+ if(!$p.backupRevision -or !$p.liveRevision -or !$p.id){throw "备份信息不完整，请刷新列表。"}
+ $stamp=Backup-Label $p.id
+ if($p.identical){
+  Open-Review "无需恢复" "备份时间：$stamp" "备份与当前游戏配置完全一致。"
+  return
+ }
+ $body="";$d=$p.diff
+ if(!$p.currentReadable){$body="当前配置无法解析，不能逐项对比。所选备份已通过格式检查。"}
+ elseif($null -eq $d.count -or $d.count -ne $d.changes.Count){throw "未能完整比较设置，请重新读取。"}
+ elseif(!$d.count){$body="已识别的设置相同，但文件内容不同，例如注释、格式或其他字段。"}
+ else{$body="共 $($d.count) 项设置变化"}
+ $request=@("restore",$p.id,$p.liveRevision,$p.backupRevision)
+ Open-Review "恢复备份" "备份时间：$stamp" $body $request "将先备份当前配置，再替换整个文件，包括图形 API、分辨率和设备设置。保留当前只读状态。"
+ if($p.currentReadable -and $d.count){
+  Add-ReviewRow "设置" "当前" "恢复后" $true
+  foreach($delta in $d.changes){Format-Difference $delta}
+ }
+}
 function List-Archives {
- $snapshot=Ensure-LiveVersion;$Backups.Items.Clear()
- foreach($id in $snapshot.backups){[void]$Backups.Items.Add($id)}
- $Archive.Visibility="Visible";$Notice.Text=if($Backups.Items.Count){"请选择要恢复的备份，最新备份在前。"}else{"暂无可恢复的备份。"}
- $Archive.BringIntoView();UpdateBar
+ $snapshot=Ensure-LiveVersion
+ Fill-Backups $Backups $snapshot.backups
+ $Archive.Visibility="Visible";$Notice.Text=if($Backups.Items.Count){"按本地时间排列，最新在前。预览不会修改游戏配置。"}else{"还没有备份。点击「备份当前游戏配置」可保留一份。"}
+ UpdateBar;$Archive.UpdateLayout();$Archive.BringIntoView()
 }
 $ReviewClose.add_Click({Close-Review})
 $Compare.add_Click({Guard {Show-Changes (Core @("profile","diff",$script:activePlan.Substring(3))) "完整配置对比" "方案 → 游戏（应用时只变更受支持的项）"}})
@@ -649,8 +687,9 @@ $MakeBackup.add_Click({Guard {
 $BackupList.add_Click({Guard {List-Archives}})
 $Backups.add_SelectionChanged({UpdateBar})
 $Restore.add_Click({Guard {
- $id=$Backups.SelectedItem;if(!$id){throw "请选择备份。"}
- Open-Review "恢复备份" "目标：当前游戏配置" "将使用以下备份替换整个游戏配置：`n$id" @("restore",$id,$script:liveRevision) "恢复前将自动备份当前游戏配置。"
+ $id=$Backups.SelectedItem.Tag;if(!$id){throw "请选择备份。"}
+ $null=Ensure-LiveVersion
+ Review-Backup (Core @("restore","preview",$id,$script:liveRevision))
 }})
 function Plan-Name([string]$name){
  $Naming.Visibility="Visible";$DraftName.Text=$name
@@ -739,11 +778,13 @@ $Proceed.add_Click({Guard {
 }})
 $Rescue.add_Click({
  if(!$RescueList.SelectedItem -or !(Check-Game)){return}
- $id=$RescueList.SelectedItem
- if(!(Confirm-Write "恢复备份" "将自动备份当前损坏的配置，再用以下备份替换它：`n$id")){return}
- if($Recovery.Visibility -ne "Visible" -or !(Check-Game)){return}
+ $id=$RescueList.SelectedItem.Tag
  try{
-  $result=Core @("restore",$id,$script:rescueRevision);if(!$result.ok){throw "未能确认恢复结果。"}
+  $p=Core @("restore","preview",$id,$script:rescueRevision)
+  if(!$p.backupRevision -or $p.identical -or $p.currentReadable){throw "配置状态已变化，请重新检测。"}
+  if(!(Confirm-Write "恢复备份" "所选备份：$(Backup-Label $id)（$($p.backupBytes) 字节）`n当前配置无法逐项比较。将保留损坏的原件，再用这份已通过格式检查的备份替换整个配置。")){return}
+  if($Recovery.Visibility -ne "Visible" -or !(Check-Game)){return}
+  $result=Core @("restore",$id,$p.liveRevision,$p.backupRevision);if(!$result.ok){throw "未能确认恢复结果。"}
   Start-Manager
  }catch{Pause-App $_.Exception.Message}
 })
@@ -762,8 +803,8 @@ function Start-Manager {
   if($ready.issue){
    Pause-App $ready.message
    if($ready.issue -eq "SETTINGS_INVALID"){
-    $snapshot=Core @("backup","list");$RescueList.Items.Clear()
-    foreach($id in $snapshot.backups){[void]$RescueList.Items.Add($id)}
+    $snapshot=Core @("backup","list")
+    Fill-Backups $RescueList $snapshot.backups
     if($RescueList.Items.Count -and $snapshot.liveRevision){
      $script:rescueRevision=$snapshot.liveRevision;$Recovery.Visibility="Visible"
      $LockText.Text+="`n可选择下方备份恢复配置，最新备份在前。"
