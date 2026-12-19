@@ -154,6 +154,8 @@ fn run() -> Result<Value> {
                 "settings list", "settings get [PATH]", "menu", "diff OTHER_XML",
                 "visibility list|reset", "visibility set ID auto|show|hide",
                 "profile list", "profile save NAME", "profile diff NAME",
+                "profile rename NAME REV NEW_NAME", "profile trash NAME REV",
+                "profile recycled", "profile recover ID REV NEW_NAME",
                 "preview PATH VALUE", "rehearse PATH VALUE", "profile derive NAME PATH VALUE",
                 "draft model|preview|rehearse REV [PATH=VALUE ...]",
                 "draft save REV [PATH=VALUE ...] --profile NAME",
@@ -311,6 +313,29 @@ fn run() -> Result<Value> {
             Ok(json!({"reset":true}))
         }
         ["profile", "list"] => Ok(json!(store::list(&home)?)),
+        ["profile", "recycled"] => Ok(json!({"items":store::recycled(&home)?})),
+        [
+            "profile",
+            op @ ("rename" | "trash" | "recover"),
+            key,
+            rev,
+            tail @ ..,
+        ] => {
+            if path.is_some() || input.is_some() {
+                return Err(Error(
+                    "SOURCE_CONFLICT",
+                    "方案管理不接受 --file 或 --profile。".into(),
+                ));
+            }
+            let action = match (*op, tail) {
+                ("rename", [name]) => store::PlanAction::Rename(name),
+                ("trash", []) => store::PlanAction::Trash,
+                ("recover", [name]) => store::PlanAction::Recover(name),
+                _ => return Err(Error("USAGE", "请核对方案管理命令参数。".into())),
+            };
+            let key = store::move_plan(&home, key, rev, action)?;
+            Ok(json!({"ok":true,"key":key}))
+        }
         ["profile", "save", name] => Ok(json!({"saved":store::save_profile(&home,name,&load()?)?})),
         ["diff", other] => Ok(diff(
             &load()?.fields,

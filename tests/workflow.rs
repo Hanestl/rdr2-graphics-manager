@@ -83,3 +83,46 @@ fn preview_matches_deployment_and_backup_is_exact() {
     deploy::set_readonly(&home, &target, &rev, false).unwrap();
     fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn recycle_preserves_both_versions_and_never_overwrites() {
+    use store::PlanAction::{Recover, Rename, Trash};
+    let home = std::env::temp_dir().join(format!(
+        "rdr2gm-bin-{}-{}",
+        std::process::id(),
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    fs::create_dir_all(home.join("profiles")).unwrap();
+    let first = "<!-- original -->";
+    let second = "<!-- next -->";
+    let path = store::profile(&home, "雨夜 1").unwrap();
+    fs::write(&path, first).unwrap();
+    let rev = edit::revision(first);
+    assert!(store::move_plan(&home, "雨夜 1", "stale", Trash).is_err());
+    assert!(store::move_plan(&home, "雨夜 1", &rev, Rename("../bad")).is_err());
+    let id = store::move_plan(&home, "雨夜 1", &rev, Trash).unwrap();
+    assert!(store::list(&home).unwrap().is_empty());
+    fs::write(&path, second).unwrap();
+    assert!(store::move_plan(&home, &id, &rev, Recover("雨夜 1")).is_err());
+    assert_eq!(fs::read_to_string(&path).unwrap(), second);
+    let other = store::move_plan(&home, "雨夜 1", &edit::revision(second), Trash).unwrap();
+    assert_eq!(store::recycled(&home).unwrap().len(), 2);
+    assert!(store::move_plan(&home, &id, "stale", Recover("雨夜 1")).is_err());
+    store::move_plan(&home, &id, &rev, Recover("雨夜 1")).unwrap();
+    store::move_plan(&home, &other, &edit::revision(second), Recover("副本")).unwrap();
+    assert!(store::move_plan(&home, "雨夜 1", &rev, Rename("副本")).is_err());
+    store::move_plan(&home, "雨夜 1", &rev, Rename("原件")).unwrap();
+    assert_eq!(
+        fs::read_to_string(store::profile(&home, "原件").unwrap()).unwrap(),
+        first
+    );
+    assert_eq!(
+        fs::read_to_string(store::profile(&home, "副本").unwrap()).unwrap(),
+        second
+    );
+    assert!(store::recycled(&home).unwrap().is_empty());
+    fs::remove_dir_all(home).unwrap();
+}

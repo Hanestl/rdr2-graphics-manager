@@ -120,18 +120,7 @@ pub fn save_batch(
     if update && (origin != dest || !dest.symlink_metadata()?.is_file()) {
         return Err(Error("PROFILE_REQUIRED", "只能更新普通离线方案".into()));
     }
-    crate::guard::ensure_idle()?;
-    let dir = home.join("profiles");
-    fs::create_dir_all(&dir)?;
-    // Serialize revision checks and replacement across manager windows.
-    let lock = File::options()
-        .read(true)
-        .write(true)
-        .create(true)
-        .truncate(false)
-        .open(dir.join(".save.lock"))?;
-    lock.try_lock()
-        .map_err(|_| Error("BUSY", "其他窗口正在保存，请稍后重试".into()))?;
+    let _lock = plans_lock(home)?;
     store(
         &dest,
         draft.raw.as_bytes(),
@@ -139,6 +128,135 @@ pub fn save_batch(
         Some((origin, &before.raw)),
     )?;
     Ok(dest)
+}
+
+fn plans_lock(home: &Path) -> Result<File> {
+    crate::guard::ensure_idle()?;
+    let dir = home.join("profiles");
+    fs::create_dir_all(&dir)?;
+    let lock = File::options()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(dir.join(".save.lock"))?;
+    lock.try_lock()
+        .map_err(|_| Error("BUSY", "其他窗口正在管理方案，请稍后重试。".into()))?;
+    Ok(lock)
+}
+
+fn bin_item(home: &Path, id: &str) -> Result<(PathBuf, String, u64)> {
+    let invalid = || Error("BAD_ITEM", "回收站记录无效，请刷新。".into());
+    let (stamp, name) = id.split_once('-').ok_or_else(invalid)?;
+    let nanos = stamp.parse::<u64>().map_err(|_| invalid())?;
+    if stamp != format!("{nanos:020}") {
+        return Err(invalid());
+    }
+    profile(home, name)?;
+    Ok((
+        home.join("recycle").join(format!("{id}.xml")),
+        name.to_owned(),
+        nanos / 1_000_000,
+    ))
+}
+
+pub fn recycled(home: &Path) -> Result<Vec<serde_json::Value>> {
+    let dir = home.join("recycle");
+    let mut items = Vec::new();
+    if dir.try_exists()? {
+        for entry in fs::read_dir(&dir)? {
+            let entry = entry?;
+            let file = entry.file_name();
+            if entry.file_type()?.is_file()
+                && let Some(id) = file.to_str().and_then(|f| f.strip_suffix(".xml"))
+                && let Ok((_, name, time)) = bin_item(home, id)
+            {
+                let revision = crate::edit::revision(&read(&entry.path())?);
+                items.push(
+                    serde_json::json!({"id":id, "name":name, "time":time,"revision":revision}),
+                );
+            }
+        }
+    }
+    items.sort_by(|a, b| b["id"].as_str().cmp(&a["id"].as_str()));
+    Ok(items)
+}
+
+// Same-volume moves only. Unlike std::fs::rename on Windows this cannot
+// overwrite a destination created after the name check.
+#[cfg(windows)]
+fn move_new(source: &Path, dest: &Path) -> std::io::Result<()> {
+    use std::os::windows::ffi::OsStrExt;
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn MoveFileExW(from: *const u16, to: *const u16, flags: u32) -> i32;
+    }
+    let wide = |path: &Path| {
+        path.as_os_str()
+            .encode_wide()
+            .chain([0])
+            .collect::<Vec<_>>()
+    };
+    let (from, to) = (wide(source), wide(dest));
+    // SAFETY: both paths are NUL-terminated and alive for this synchronous call.
+    if unsafe { MoveFileExW(from.as_ptr(), to.as_ptr(), 0) } == 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    Ok(())
+}
+
+#[cfg(not(windows))]
+fn move_new(source: &Path, dest: &Path) -> std::io::Result<()> {
+    fs::hard_link(source, dest)?;
+    fs::remove_file(source)
+}
+
+pub enum PlanAction<'a> {
+    Rename(&'a str),
+    Trash,
+    Recover(&'a str),
+}
+
+pub fn move_plan(home: &Path, key: &str, revision: &str, action: PlanAction<'_>) -> Result<String> {
+    let _lock = plans_lock(home)?;
+    let (source, dest, result) = match action {
+        PlanAction::Rename(name) => (profile(home, key)?, profile(home, name)?, name.to_owned()),
+        PlanAction::Trash => {
+            let source = profile(home, key)?;
+            let stamp = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_err(|_| Error("CLOCK", "请检查系统时间。".into()))?
+                .as_nanos();
+            let id = format!("{stamp:020}-{key}");
+            let (dest, _, _) = bin_item(home, &id)?;
+            fs::create_dir_all(home.join("recycle"))?;
+            (source, dest, id)
+        }
+        PlanAction::Recover(name) => {
+            let (source, _, _) = bin_item(home, key)?;
+            (source, profile(home, name)?, name.to_owned())
+        }
+    };
+    if !source.symlink_metadata().is_ok_and(|meta| meta.is_file()) {
+        return Err(conflict());
+    }
+    let exists = || Error("PROFILE_EXISTS", "已有同名方案，请换个名字。".into());
+    if dest.try_exists()? {
+        return Err(exists());
+    }
+    let raw = read(&source)?;
+    if crate::edit::revision(&raw) != revision {
+        return Err(conflict());
+    }
+    crate::guard::ensure_idle()?;
+    move_new(&source, &dest).map_err(|err| {
+        if err.kind() == std::io::ErrorKind::AlreadyExists {
+            exists()
+        } else {
+            err.into()
+        }
+    })?;
+    Ok(result)
 }
 
 // Store only field names, never a copy of the player’s settings or values.

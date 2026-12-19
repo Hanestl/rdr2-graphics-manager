@@ -41,7 +41,13 @@ try {
  <Slider Name="RangeInput" Minimum="0" TickFrequency="1" SmallChange="1" LargeChange="1" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" Margin="0,7" AutomationProperties.Name="滑块档位"/>
 </StackPanel><Button Name="Change" Background="#84221E" HorizontalAlignment="Left"/><ListBox Name="Levels" AutomationProperties.Name="选择档位"><ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel></ListBox><Button Name="RevertOne" Content="还原此项" HorizontalAlignment="Left" Margin="0,8,0,0"/></StackPanel>
 <Expander Header="配置详情" Foreground="#BAB6AF" Margin="0,15,0,0"><TextBlock Name="Raw" FontFamily="Consolas" TextWrapping="Wrap" Margin="0,9,0,0" Foreground="#C8BCA9"/></Expander></StackPanel></ScrollViewer>
-<Border Name="ToolPanel" Grid.RowSpan="2" Visibility="Collapsed" Background="#171716" BorderBrush="#87847C" BorderThickness="0,1" Padding="12,8"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel><DockPanel><Button Name="CloseTools" DockPanel.Dock="Right" Content="返回  Esc"/><TextBlock Text="画质方案" VerticalAlignment="Center" FontFamily="{StaticResource ink}" FontSize="21"/></DockPanel><ListBox Name="Plans" MaxHeight="180" Margin="0,8"/><Button Name="Compare" Content="与游戏对比"/><Button Name="Refresh" Content="重新读取"/><Button Name="Undo" Content="放弃全部修改"/>
+<Border Name="ToolPanel" Grid.RowSpan="2" Visibility="Collapsed" Background="#171716" BorderBrush="#87847C" BorderThickness="0,1" Padding="12,8"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel><DockPanel><Button Name="CloseTools" DockPanel.Dock="Right" Content="返回  Esc"/><TextBlock Text="画质方案" VerticalAlignment="Center" FontFamily="{StaticResource ink}" FontSize="21"/></DockPanel>
+<TextBlock Name="PlanHint" Style="{StaticResource hint}" Margin="0,6,0,2"/>
+<ListBox Name="Plans" MaxHeight="144" Margin="0,6" AutomationProperties.Name="编辑来源"/>
+<Button Name="CopyPlan" Content="从当前设置创建方案…" Background="#593228"/>
+<UniformGrid Name="PlanActions" Columns="2" Margin="0,3"><Button Name="RenamePlan" Content="重命名…"/><Button Name="TrashPlan" Content="移入回收站…" Foreground="#FFC4AC"/></UniformGrid>
+<Button Name="OpenBin" Content="方案回收站…"/>
+<UniformGrid Columns="2"><Button Name="Compare" Content="与游戏对比"/><Button Name="Refresh" Content="重新读取"/></UniformGrid><Button Name="Undo" Content="放弃全部修改"/>
 <Separator Margin="0,12"/><TextBlock Name="LiveState" TextWrapping="Wrap" Foreground="#F1C580"/>
 <Button Name="ApplyPlan" Background="#84221E" Content="应用所选方案到游戏…"/>
 <Button Name="Protection" Content="切换只读…"/>
@@ -75,7 +81,7 @@ try {
  <DockPanel Name="Naming" Visibility="Collapsed" Margin="0,0,0,16"><TextBlock Text="方案名称" VerticalAlignment="Center" Margin="0,0,16,0"/><TextBox Name="DraftName" MaxLength="44"/></DockPanel>
  <TextBlock Name="ReviewWarning" Foreground="#E6B776" TextWrapping="Wrap" Margin="0,0,0,10"/>
  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><Button Name="ReviewClose" Content="返回  Esc"/><Button Name="Proceed" Background="#A41E17" Margin="12,0,0,0"/></StackPanel></StackPanel>
- <ScrollViewer Name="ReviewScroll" VerticalScrollBarVisibility="Auto"><StackPanel><TextBlock Name="ReviewBody" FontSize="16" LineHeight="30" TextWrapping="Wrap"/><StackPanel Name="ReviewRows"/></StackPanel></ScrollViewer>
+ <ScrollViewer Name="ReviewScroll" VerticalScrollBarVisibility="Auto"><StackPanel><TextBlock Name="ReviewBody" FontSize="16" LineHeight="30" TextWrapping="Wrap"/><ListBox Name="BinRows" Visibility="Collapsed" MaxHeight="174" AutomationProperties.Name="移入回收站的方案"/><StackPanel Name="ReviewRows"/></StackPanel></ScrollViewer>
  </DockPanel>
 </Border></Border>
 <Border Name="LockScreen" Background="#FC181917" Visibility="Collapsed"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="540" Margin="0,36">
@@ -114,6 +120,10 @@ try {
       <TextBlock Style="{StaticResource chapter}" Text="DX12 下保存画质时崩溃怎么办？"/>
       <TextBlock Style="{StaticResource body}" Text="完全退出游戏和启动器，保留 DX12。先在管理器里调好画质，按 Ctrl+S 核对差异并保存方案。再从「方案与工具」应用到游戏，看到成功提示后启动游戏即可。无需进游戏再次点击应用。"/>
       <TextBlock Style="{StaticResource chapter}" Text="为什么保存后没有变化？"/><TextBlock Style="{StaticResource body}" Text="保存只会更新本地方案。选择「应用到游戏」才会写入游戏配置。应用时会保留本机的图形 API、显示设备和分辨率。"/>
+      <TextBlock Style="{StaticResource chapter}" Text="第一次打开，没有方案怎么办？"/>
+      <TextBlock Style="{StaticResource body}" Text="「游戏当前配置」会自动读取现有设置。想原样保留，打开「方案与工具」点「从当前设置创建方案…」。调过画质后按 Ctrl+S 保存；想保留旧方案，用 Ctrl+Shift+S 另存。"/>
+      <TextBlock Style="{StaticResource chapter}" Text="移走最后一套方案会影响游戏吗？"/>
+      <TextBlock Style="{StaticResource body}" Text="不会。管理器会切回「游戏当前配置」。要找回方案，进「方案回收站」选中记录，确认名称后恢复。恢复方案只把它放回列表，恢复游戏备份才会替换游戏配置。"/>
       <TextBlock Style="{StaticResource chapter}" Text="保留一套满意的设置"/><TextBlock Style="{StaticResource body}" Text="用 Ctrl+Shift+S 另存一份再试新设置。管理器会在应用前备份当前配置，可在「方案与工具」中恢复。恢复会替换整份配置。"/>
       <TextBlock Style="{StaticResource chapter}" Text="游戏里改了却存不住？"/><TextBlock Style="{StaticResource body}" Text="检查只读保护。要让游戏保存新设置，先退出游戏，再在「方案与工具」中解除只读。移动管理器时，记得带上旁边的 rdr2gm-data 文件夹，里面有你的方案和备份。"/>
       <TextBlock Style="{StaticResource chapter}" Text="常用快捷键"/><TextBlock Style="{StaticResource body}" Text="↑ ↓  选择设置　　← →  调档　　Ctrl+F  搜索&#10;Ctrl+Z  撤销　　Ctrl+Y  重做　　Esc  返回　　F1  帮助"/>
@@ -168,6 +178,12 @@ function UpdateBar {
  $n=$script:pending.Count
  $Back.IsEnabled=(!$script:showAll -and $script:past.Count -gt 0);$Forward.IsEnabled=(!$script:showAll -and $script:future.Count -gt 0)
  $PlanTitle.Text=$script:activePlan
+ $named=$script:activePlan.StartsWith("方案：")
+ $PlanActions.Visibility=if($named){"Visible"}else{"Collapsed"}
+ $PlanActions.IsEnabled=$OpenBin.IsEnabled=(!$n -and !$script:conflict)
+ $CopyPlan.IsEnabled=(!$script:conflict -and !!$script:revision)
+ $CopyPlan.Content=if($n){"将当前修改另存为…"}elseif($named){"复制所选方案…"}else{"从当前设置创建方案…"}
+ $PlanHint.Text=if($script:conflict){"来源有变化，请重新读取。"}elseif($n){"有未保存的修改。保存或放弃后再管理方案。"}elseif($named){"编辑的是本地方案，应用后才会改变游戏画质。"}elseif($Plans.Items.Count -le 1){"还没有方案。可以直接调画质，或先存一份当前设置。"}else{"正在读取游戏当前配置。选择方案可切换编辑来源。"}
  $Dirty.Text=if($n){"有未保存的修改"}else{""}
  $Dirty.Foreground=if($n){"#FFC675"}else{"#C3BDB0"}
  $Undo.IsEnabled=($n -gt 0)
@@ -289,6 +305,7 @@ function Reload($target,$bundle=$null){
  if($items -cnotcontains $target){$target=$items[0]}
  if($bundle -and !$target.StartsWith("方案：")){LoadSource $target $bundle.model}else{LoadSource $target}
  $script:busy=$true;try{$Plans.Items.Clear();foreach($item in $items){[void]$Plans.Items.Add($item)};$Plans.SelectedItem=$target}finally{$script:busy=$false}
+ $Plans.ScrollIntoView($target);UpdateBar
 }
 function Use-Preview($model){
  $Levels.Tag=$null;$script:menuRows=$model.items;$script:upscale=$model.upscaler.candidate
@@ -405,6 +422,7 @@ $Refresh.add_Click({Guard {if(MayDiscard "重新读取"){Reload $script:activePl
 $win.add_Closing({param($sender,$eventArgs) if(!(MayDiscard "退出")){$eventArgs.Cancel=$true}})
 $Save.add_Click({Guard {CommitDraft "save"}})
 $SaveAs.add_Click({Guard {BeginNaming}})
+$CopyPlan.add_Click({Guard {BeginNaming}})
 $Change.add_Click({Guard {if((DraftValue $Rows.SelectedItem.Row) -eq "true"){SelectValue "false"}else{SelectValue "true"}}})
 $RevertOne.add_Click({Guard {$r=$Rows.SelectedItem.Row;SelectValue (OriginalValue $r.id)}})
 $RangeInput.add_ValueChanged({
@@ -572,10 +590,12 @@ function Format-Difference($delta){
  Add-ReviewRow $label $from $to
 }
 function Close-Review {
+ $BinRows.Visibility="Collapsed";$BinRows.Items.Clear()
  $Naming.Visibility="Collapsed";$script:writeRequest=$null;$Review.Visibility="Collapsed";$Workspace.IsEnabled=!$script:blocked
  if($ToolPanel.Visibility -eq "Visible"){[void]$Plans.Focus()}else{Focus-Row}
 }
 function Open-Review($heading,$hint,$body,$words=$null,$warning=""){
+ $BinRows.Visibility="Collapsed";$BinRows.Items.Clear()
  $Naming.Visibility="Collapsed";$ReviewRows.Children.Clear();$ReviewHeading.Text=$heading;$ReviewHint.Text=$hint;$ReviewBody.Text=$body
  $script:writeRequest=$words;$ReviewWarning.Text=$warning
  if($words -and $words[0] -eq "apply" -and $script:gameApi -eq "kSettingAPI_DX12"){$ReviewWarning.Text+="`n当前使用 DX12。应用成功后直接启动游戏即可，无需在游戏内再次保存画质。"}
@@ -632,9 +652,75 @@ $Restore.add_Click({Guard {
  $id=$Backups.SelectedItem;if(!$id){throw "请选择备份。"}
  Open-Review "恢复备份" "目标：当前游戏配置" "将使用以下备份替换整个游戏配置：`n$id" @("restore",$id,$script:liveRevision) "恢复前将自动备份当前游戏配置。"
 }})
+function Plan-Name([string]$name){
+ $Naming.Visibility="Visible";$DraftName.Text=$name
+ [void]$DraftName.Focus();$DraftName.SelectAll()
+}
+function Review-Plan([string]$action){
+ if($script:pending.Count -or $script:conflict){return}
+ if($action -eq "recover"){
+  $items=(Core @("profile","recycled")).items
+  if(!$items.Count){Open-Review "方案回收站" "只存放移走的画质方案" "回收站是空的。";return}
+  Open-Review "方案回收站" "选择记录，确认恢复后的方案名称。" "" @("profile","recover") "恢复只会放回方案列表，不会改动游戏。"
+  $BinRows.Visibility="Visible";$Proceed.Content="恢复方案"
+  foreach($item in $items){
+   $stamp=[DateTimeOffset]::FromUnixTimeMilliseconds([long]$item.time).ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")
+   $cell=[Windows.Controls.ListBoxItem]::new();$cell.Tag=$item
+   $cell.Content="$stamp    $($item.name)";$cell.ToolTip=$cell.Content
+   [void]$BinRows.Items.Add($cell)
+  }
+  $BinRows.SelectedIndex=0;[void]$BinRows.Focus();return
+ }
+ if(!$script:activePlan.StartsWith("方案：")){return}
+ $old=$script:activePlan.Substring(3)
+ $argsPlan=@("profile",$action,$old,$script:revision)
+ if($action -eq "rename"){
+  Open-Review "重命名方案" "当前名称：$old" "" $argsPlan "只更改方案名称，不会改动游戏。"
+  $Proceed.Content="确认重命名";Plan-Name $old
+ }else{
+  Open-Review "移入回收站" "方案：$old" "移走后会切回「游戏当前配置」。已应用的画质保持不变。" $argsPlan "可在「方案回收站」中恢复。"
+  $Proceed.Content="移入回收站"
+ }
+}
+$BinRows.add_SelectionChanged({
+ if(!$BinRows.SelectedItem){return}
+ $original=$BinRows.SelectedItem.Tag.name;$candidate=$original;$i=1
+ while($Plans.Items -contains ("方案："+$candidate)){
+  $suffix=" 恢复$i";$candidate=$original.Substring(0,[Math]::Min($original.Length,44-$suffix.Length)).TrimEnd()+$suffix;$i++
+ }
+ $Naming.Visibility="Visible";$DraftName.Text=$candidate
+ $ReviewWarning.Text=if($candidate -ne $original){"原名称已被使用，已建议新名称。不会覆盖现有方案。"}else{"恢复只会放回方案列表，不会改动游戏。"}
+})
+$RenamePlan.add_Click({Guard {Review-Plan "rename"}})
+$TrashPlan.add_Click({Guard {Review-Plan "trash"}})
+$OpenBin.add_Click({Guard {Review-Plan "recover"}})
+function Finish-Plan($request){
+ if($script:pending.Count -or $script:conflict){return}
+ $op=$request[1];$target="游戏当前配置"
+ if($op -eq "recover"){
+  $item=$BinRows.SelectedItem.Tag;if(!$item){throw "请选择要恢复的方案。"}
+  $request=@("profile","recover",$item.id,$item.revision)
+ }
+ if($op -ne "trash"){
+  $newName=$DraftName.Text.Trim();if(!$newName){throw "请填写方案名称。"}
+  $target="方案："+$newName
+  if($Plans.Items -contains $target){throw "已有同名方案，请换个名字。"}
+  $request+=$newName
+ }
+ $done=Core $request;if(!$done.ok){throw "未能确认操作结果，请重新读取。"}
+ Close-Review
+ try{
+  Reload $target
+  $Notice.Text=if($op -eq "trash"){"已移入方案回收站。游戏画质未改变。"}elseif($op -eq "recover"){"已恢复「$newName」，尚未应用到游戏。"}else{"已重命名为「$newName」。"}
+ }catch{Set-Conflict;$Notice.Text="操作已完成，列表刷新失败，请重新读取。"}
+}
 $Proceed.add_Click({Guard {
  $words=$script:writeRequest;$verb=$ReviewHeading.Text
  if(!$words -or $script:conflict){return}
+ if($words[0] -eq "profile"){
+  try{Finish-Plan $words}catch{$ReviewWarning.Text=$_.Exception.Message;if($script:conflict){Close-Review;Set-Conflict}}
+  return
+ }
  if($words[0] -eq "draft"){
   try{Save-ReviewedDraft $words[1]}catch{$ReviewWarning.Text=$_.Exception.Message;if($script:conflict){Close-Review;Set-Conflict}}
   return

@@ -3,7 +3,7 @@
 适用于可执行文件所在版本。通过 `agent help` 获取本机内嵌副本，`help` 列出命令。以下为 Windows PowerShell 示例，先将 `$exe` 设为用户提供的实际路径。所有参数独立传递，不拼接命令文本。
 
 ```powershell
-$exe = (Resolve-Path '.\RDR2GM-0.10.1.exe').Path
+$exe = (Resolve-Path '.\RDR2GM-0.11.0.exe').Path
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 function Invoke-Rdr2GM {
   $reply = & $exe @args 2>&1 | Out-String
@@ -42,6 +42,15 @@ $before.changes | ConvertTo-Json -Depth 8
 
 5. 只有用户确认这份差异后才能执行 `Invoke-Rdr2GM apply $name $m.liveRevision $saved.revision keep`。没有变化时跳过。保留返回的 `backup`，再运行 `Invoke-Rdr2GM workspace` 检查实际结果。不能宣称未实测的帧率或渲染效果。
 6. `Invoke-Rdr2GM backup list` 返回 `backups` 和 `liveRevision`。`Invoke-Rdr2GM restore $id $liveRevision` 会恢复整个备份，`Invoke-Rdr2GM protection $liveRevision lock` 或 `unlock` 会改只读属性，须先解释并取得授权。需要手动备份时用 `Invoke-Rdr2GM backup create $liveRevision`。
+
+## 整理方案
+
+先说明对象并取得授权，确认没有未保存的草稿。以下命令只管理方案，不应用游戏配置。
+
+- 从游戏当前配置原样新建：`Invoke-Rdr2GM draft save-as $m.revision $newName`（先读取不带 `--profile` 的 `workspace`）。
+- 读取 `$p = (Invoke-Rdr2GM workspace --profile $name).model`。复制用 `Invoke-Rdr2GM draft save-as $p.revision $newName --profile $name`，重命名用 `Invoke-Rdr2GM profile rename $name $p.revision $newName`。
+- 移入回收站：`Invoke-Rdr2GM profile trash $name $p.revision`。最后一套也可以移走。
+- `(Invoke-Rdr2GM profile recycled).items` 按移入时间倒序返回记录，`time` 为 Unix 毫秒。让玩家确认具体记录 `$item` 后执行 `Invoke-Rdr2GM profile recover $item.id $item.revision $newName`。重名时先询问新名称，不覆盖。操作后重新读取。
 
 ## 冲突与隐私
 
