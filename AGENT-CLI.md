@@ -1,0 +1,48 @@
+# RDR2GM · Agent 操作指南
+
+适用于可执行文件所在版本。通过 `agent help` 获取本机内嵌副本，`help` 列出命令。以下为 Windows PowerShell 示例，先将 `$exe` 设为用户提供的实际路径。所有参数独立传递，不拼接命令文本。
+
+```powershell
+$exe = (Resolve-Path '.\RDR2GM-0.9.0.exe').Path
+[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+function Invoke-Rdr2GM {
+  $reply = & $exe @args 2>&1 | Out-String
+  if ($LASTEXITCODE -ne 0) { throw $reply }
+  $obj = $reply | ConvertFrom-Json
+  if ($obj.issue) { throw $obj.message }
+  return $obj
+}
+$w = Invoke-Rdr2GM workspace
+$m = $w.model
+$m.items | Where-Object { $_.visible -and !$_.disabled -and $_.choices.Count } | Select-Object id,zh,current,choices,choiceLabels
+```
+
+## 工作流
+
+1. 先明确用户的分辨率、目标帧率和优先项。游戏或启动器运行、进程检测失败时停止，不代替用户关游戏。`workspace` 首次可能记录安装目录和可见性基线；找不到游戏时用 `workspace 目录`。不改游戏文件。
+2. `choices` 是可提交的字符串，`choiceLabels` 是对应的中文选项。使用 `current`、`disabled` 和实际可选值，不从中文名称推算内部值。不要修改未知字段、设备、API 或手写 XML。
+3. 先预览，再用简短中文解释影响、联动及取舍。下面以纹理为示例，仅当该选项存在、可编辑且用户确有需求时使用。
+
+```powershell
+$changes = @('graphics/textureQuality=kSettingLevel_High')
+$draft = Invoke-Rdr2GM draft model $m.revision @changes
+$draft.diff.changes | ConvertTo-Json -Depth 8
+```
+
+4. 用户要求保存方案时才另存，名称不能重复。对比的是实际生效文件和合并结果。
+
+```powershell
+$name = '日常游玩'
+$saved = Invoke-Rdr2GM draft save-as $m.revision $name @changes
+$before = Invoke-Rdr2GM apply preview $name $m.liveRevision $saved.revision
+$before.changes | ConvertTo-Json -Depth 8
+```
+
+5. 只有用户确认这份差异后才能执行 `Invoke-Rdr2GM apply $name $m.liveRevision $saved.revision keep`。没有变化时跳过。保留返回的 `backup`，再运行 `Invoke-Rdr2GM workspace` 检查实际结果。不能宣称未实测的帧率或渲染效果。
+6. `Invoke-Rdr2GM backup list` 返回 `backups` 和 `liveRevision`。`Invoke-Rdr2GM restore $id $liveRevision` 会恢复整个备份，`Invoke-Rdr2GM protection $liveRevision lock` 或 `unlock` 会改只读属性，须先解释并取得授权。需要手动备份时用 `Invoke-Rdr2GM backup create $liveRevision`。
+
+## 冲突与隐私
+
+- 出现 `CONFLICT` 或 `STALE_REVISION` 就停止，重新读取、比较、说明新差异，不自动重试写入。`workspace --profile 名称` 的 `revision` 是方案版本，`liveRevision` 才是实盘版本；两者在 `model` 内。
+- 配置异常时保留原件，报告问题。不要上传玩家的 XML、日志、账户信息、完整本机路径或备份。
+- 同一任务始终使用同一可执行文件和数据目录。不要把 `--file` 当成应用目标；应用、恢复与保护命令总是针对游戏配置。

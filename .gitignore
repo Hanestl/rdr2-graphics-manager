@@ -1,0 +1,11 @@
+/target/
+/preview/
+/review.html
+/HANDOFF.md
+/backups/
+/profiles/
+rdr2gm-data/
+/snapshots/
+system*.xml
+*.bak
+*.tmp

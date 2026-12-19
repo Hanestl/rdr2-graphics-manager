@@ -1,0 +1,1681 @@
+{
+  "schemaVersion": 2,
+  "root": "rage__fwuiSystemSettingsCollection",
+  "formatSeen": [
+    "37"
+  ],
+  "labels": "菜单名称与顺序依据简中游戏记录。说明取自菜单补录，约束鼠标指针为功能释义；建议供调节参考。菜单联动与已有配置的读取分开处理，字段英文及部分编码为参考。",
+  "sources": {
+    "F": "https://github.com/Forceflow/rdr2_settings_parser/blob/b48ec578772a402426e00dd131d9449d368e98cb/rdr2_parser.js",
+    "D": "https://github.com/detailstech93/DetailsBench/blob/d14121bf5baa744ff4a47610443fa6aa4692d821/app/games/red_dead_redemption2.py"
+  },
+  "groups": {
+    "aa": {
+      "zh": "超分辨率与抗锯齿",
+      "paths": [
+        "graphics/dlssIndex",
+        "graphics/dlssQuality",
+        "graphics/fsr2Index",
+        "graphics/dlssSharpen",
+        "graphics/fsr2Sharpen",
+        "graphics/taa",
+        "graphics/fxaaEnabled",
+        "graphics/msaa",
+        "advancedGraphics/sharpenIntensity",
+        "advancedGraphics/scalingMode"
+      ],
+      "note": "菜单开启 DLSS 或 FSR 2 时，TAA、FXAA、MSAA 依次灰显为高、关闭、关闭，分辨率缩放灰显为关闭。菜单关闭超分后恢复原组合。TAA 锐化始终亮显。"
+    },
+    "water": {
+      "zh": "水面质量",
+      "paths": [
+        "graphics/waterQuality",
+        "advancedGraphics/waterRefractionQuality",
+        "advancedGraphics/waterReflectionQuality",
+        "advancedGraphics/waterSimulationQuality",
+        "advancedGraphics/waterLightingQuality",
+        "advancedGraphics/waterReflectionSSR"
+      ],
+      "note": "低、中、高使折射与反射同档，水物理分别为第 1、2、3 步。单改这三项中的任一项后显示自定义，改回子项仍保留自定义。"
+    },
+    "fog": {
+      "zh": "体积质量",
+      "paths": [
+        "graphics/volumetricsQuality",
+        "advancedGraphics/scatteringVolumeQuality",
+        "advancedGraphics/volumetricsRaymarchQuality",
+        "advancedGraphics/volumetricsLightingQuality",
+        "advancedGraphics/volumetricsRaymarchResolutionUnclamped"
+      ],
+      "note": "近距、远距体积分辨率和体积光照随预设同档。单改其中一项后显示自定义，改回仍保留自定义。体积光线步进分辨率独立。"
+    },
+    "display": {
+      "zh": "显示模式",
+      "paths": [
+        "video/adapterIndex",
+        "video/outputIndex",
+        "video/resolutionIndex",
+        "video/screenWidth",
+        "video/screenHeight",
+        "video/resolutionIndexWindowed",
+        "video/screenWidthWindowed",
+        "video/screenHeightWindowed",
+        "video/refreshRateIndex",
+        "video/refreshRateNumerator",
+        "video/refreshRateDenominator",
+        "video/windowed"
+      ],
+      "note": "模式索引与设备有关。刷新率用分子和分母表示，保留原始精度。"
+    },
+    "api": {
+      "zh": "渲染后端与设备",
+      "paths": [
+        "advancedGraphics/API",
+        "videoCardDescription",
+        "video/adapterIndex"
+      ],
+      "note": "已记录 DirectX 12 和 Vulkan 配置。保留显卡描述原文，不能据此判断实际渲染方式。"
+    },
+    "hdr": {
+      "zh": "HDR",
+      "paths": [
+        "graphics/hdr",
+        "graphics/hdr10PlusGaming",
+        "graphics/hdrIntensity",
+        "graphics/hdrPeakBrightness",
+        "graphics/hdrFilmicMode",
+        "graphics/hdrSettingsMigrated"
+      ],
+      "note": "配置标志不能证明显示器已经输出 HDR。"
+    },
+    "shadows": {
+      "zh": "阴影",
+      "paths": [
+        "graphics/shadowQuality",
+        "graphics/farShadowQuality",
+        "advancedGraphics/shadowSoftShadows",
+        "advancedGraphics/shadowGrassShadows",
+        "advancedGraphics/shadowParticleShadows",
+        "advancedGraphics/shadowLongShadows",
+        "advancedGraphics/terrainShadowQuality"
+      ],
+      "note": "菜单中阴影质量、远影质量、柔和阴影、草地阴影和长阴影可分别调整。"
+    },
+    "lod": {
+      "zh": "细节层次",
+      "paths": [
+        "advancedGraphics/lodScale",
+        "advancedGraphics/grassLod",
+        "advancedGraphics/pedLodBias",
+        "advancedGraphics/vehicleLodBias"
+      ],
+      "note": "几何细节层次共 5 步，草地细节层次共 10 步。中间值按端点和步数推算。"
+    }
+  },
+  "upscaler": {
+    "paths": [
+      "graphics/dlssIndex",
+      "graphics/dlssQuality",
+      "graphics/fsr2Index"
+    ],
+    "source": [
+      "D:21-27",
+      "F:61-70"
+    ],
+    "tuples": [
+      [
+        "0",
+        "5",
+        "0",
+        "超分关闭"
+      ],
+      [
+        "2",
+        "2",
+        "0",
+        "DLSS 质量"
+      ],
+      [
+        "3",
+        "1",
+        "0",
+        "DLSS 平衡"
+      ],
+      [
+        "4",
+        "0",
+        "0",
+        "DLSS 性能"
+      ],
+      [
+        "5",
+        "3",
+        "0",
+        "DLSS 超高性能"
+      ],
+      [
+        "0",
+        "5",
+        "1",
+        "FSR 2 质量"
+      ],
+      [
+        "0",
+        "5",
+        "2",
+        "FSR 2 平衡"
+      ],
+      [
+        "0",
+        "5",
+        "3",
+        "FSR 2 性能"
+      ]
+    ]
+  },
+  "fields": [
+    {
+      "path": "version",
+      "zh": "配置版本",
+      "en": "Config version",
+      "storage": "@value",
+      "kind": "integer",
+      "status": "待核",
+      "note": "配置格式版本，与游戏构建号不同。",
+      "source": []
+    },
+    {
+      "path": "configSource",
+      "zh": "配置来源",
+      "en": "Config source",
+      "storage": "text",
+      "kind": "token"
+    },
+    {
+      "path": "graphics/tessellation",
+      "zh": "曲面细分质量",
+      "en": "Tessellation Quality",
+      "storage": "text",
+      "kind": "token"
+    },
+    {
+      "path": "graphics/shadowQuality",
+      "zh": "阴影质量",
+      "en": "Shadow Quality",
+      "storage": "text",
+      "kind": "token"
+    },
+    {
+      "path": "graphics/farShadowQuality",
+      "zh": "远影质量",
+      "en": "Far Shadow Quality",
+      "storage": "text",
+      "kind": "token",
+      "aliasZh": "远景阴影质量"
+    },
+    {
+      "path": "graphics/reflectionQuality",
+      "zh": "反射质量",
+      "en": "Reflection Quality",
+      "storage": "text",
+      "kind": "token"
+    },
+    {
+      "path": "graphics/mirrorQuality",
+      "zh": "镜面质量",
+      "en": "Mirror Quality",
+      "storage": "text",
+      "kind": "token"
+    },
+    {
+      "path": "graphics/ssao",
+      "zh": "屏幕空间环境光遮蔽",
+      "en": "Screen Space Ambient Occlusion",
+      "storage": "text",
+      "kind": "token"
+    },
+    {
+      "path": "graphics/textureQuality",
+      "zh": "纹理质量",
+      "en": "Texture Quality",
+      "storage": "text",
+      "kind": "token"
+    },
+    {
+      "path": "graphics/particleQuality",
+      "zh": "粒子质量",
+      "en": "Particle Quality",
+      "storage": "text",
+      "kind": "token"
+    },
+    {
+      "path": "graphics/waterQuality",
+      "zh": "水面质量",
+      "en": "Water Quality",
+      "storage": "text",
+      "kind": "token"
+    },
+    {
+      "path": "graphics/volumetricsQuality",
+      "zh": "体积质量",
+      "en": "Volumetrics Quality",
+      "storage": "text",
+      "kind": "token",
+      "aliasZh": "体积效果质量"
+    },
+    {
+      "path": "graphics/lightingQuality",
+      "zh": "光照质量",
+      "en": "Lighting Quality",
+      "storage": "text",
+      "kind": "token"
+    },
+    {
+      "path": "graphics/ambientLightingQuality",
+      "zh": "全局照明质量",
+      "en": "Global Illumination Quality",
+      "storage": "text",
+      "kind": "token",
+      "aliasZh": "全局光照质量"
+    },
+    {
+      "path": "graphics/anisotropicFiltering",
+      "zh": "各向异性过滤",
+      "en": "Anisotropic Filtering",
+      "storage": "@value",
+      "kind": "integer",
+      "status": "参考",
+      "note": "保存的是档位索引，不是倍数。",
+      "source": [
+        "F:12"
+      ],
+      "codes": {
+        "0": "关闭",
+        "1": "X2",
+        "2": "X4",
+        "3": "X8",
+        "4": "X16"
+      }
+    },
+    {
+      "path": "graphics/dlssIndex",
+      "zh": "NVIDIA DLSS 模式",
+      "en": "NVIDIA DLSS",
+      "storage": "@value",
+      "kind": "integer",
+      "status": "参考",
+      "note": "仅凭模式索引不能判定 DLSS 是否关闭。自动、超高质量两档的完整保存组合尚未确认。",
+      "source": [
+        "F:14",
+        "D:21-27"
+      ]
+    },
+    {
+      "path": "graphics/dlssQuality",
+      "zh": "DLSS 质量编码",
+      "en": "DLSS Quality Code",
+      "storage": "@value",
+      "kind": "integer",
+      "status": "参考",
+      "note": "索引为 0 时，质量编码 2、0 仍分别显示质量、性能。组合须与 FSR 2 状态一并判断。",
+      "source": [
+        "F:61-70",
+        "D:21-27"
+      ]
+    },
+    {
+      "path": "graphics/dlssSharpen",
+      "zh": "NVIDIA DLSS 锐化",
+      "en": "DLSS Sharpening",
+      "storage": "@value",
+      "kind": "decimal",
+      "aliasZh": "DLSS 锐化"
+    },
+    {
+      "path": "graphics/fsr2Index",
+      "zh": "AMD FSR 2",
+      "en": "AMD FSR 2",
+      "storage": "@value",
+      "kind": "integer",
+      "status": "实测",
+      "note": "Vulkan 保存记录已确认四档编码。此项表示游戏菜单选择。",
+      "source": [
+        "D:21-27"
+      ],
+      "aliasZh": "AMD FSR 2 模式",
+      "codes": {
+        "0": "关闭",
+        "1": "质量",
+        "2": "平衡",
+        "3": "性能"
+      }
+    },
+    {
+      "path": "graphics/fsr2Sharpen",
+      "zh": "AMD FSR 2 锐化",
+      "en": "FSR 2 Sharpening",
+      "storage": "@value",
+      "kind": "decimal",
+      "aliasZh": "FSR 2 锐化",
+      "note": "20 步，首格 0.05，满格 1。关闭 FSR 2 后仍保留强度。",
+      "referenceRange": [
+        0,
+        1
+      ]
+    },
+    {
+      "path": "graphics/taa",
+      "zh": "时间性抗锯齿",
+      "en": "TAA",
+      "storage": "text",
+      "kind": "token",
+      "status": "实测",
+      "note": "Low 对应关闭。菜单开启超分时灰显为高；读取已有配置时保留原值。",
+      "source": [
+        "F:139",
+        "D:48"
+      ]
+    },
+    {
+      "path": "graphics/fxaaEnabled",
+      "zh": "快速近似抗锯齿",
+      "en": "FXAA",
+      "storage": "@value",
+      "kind": "bool",
+      "status": "实测",
+      "note": "菜单开启超分时灰显为关闭；读取已有配置时保留原值。",
+      "source": [
+        "D:236-245"
+      ]
+    },
+    {
+      "path": "graphics/msaa",
+      "zh": "多重采样抗锯齿",
+      "en": "MSAA",
+      "storage": "@value",
+      "kind": "integer",
+      "status": "实测",
+      "note": "普通 MSAA 的三档保存编码已确认，开启超分时灰显为关闭。",
+      "source": [
+        "D:236-245"
+      ],
+      "codes": {
+        "0": "关闭",
+        "1": "X2",
+        "2": "X4"
+      }
+    },
+    {
+      "path": "graphics/graphicsQualityPreset",
+      "zh": "质量预设等级",
+      "en": "Graphics Quality Preset",
+      "storage": "@value",
+      "kind": "decimal",
+      "status": "待核",
+      "note": "全局预设随硬件变化，管理器仅供查看。",
+      "source": [],
+      "aliasZh": "整体画质预设位置"
+    },
+    {
+      "path": "graphics/hdr",
+      "zh": "高动态范围",
+      "en": "HDR",
+      "storage": "@value",
+      "kind": "bool"
+    },
+    {
+      "path": "graphics/hdr10PlusGaming",
+      "zh": "HDR10+ 游戏模式",
+      "en": "HDR10+ Gaming",
+      "storage": "@value",
+      "kind": "bool"
+    },
+    {
+      "path": "graphics/hdrIntensity",
+      "zh": "HDR 强度",
+      "en": "HDR Intensity",
+      "storage": "@value",
+      "kind": "integer"
+    },
+    {
+      "path": "graphics/hdrPeakBrightness",
+      "zh": "HDR 峰值亮度",
+      "en": "HDR Peak Brightness",
+      "storage": "@value",
+      "kind": "integer"
+    },
+    {
+      "path": "graphics/hdrFilmicMode",
+      "zh": "HDR 电影模式",
+      "en": "HDR Filmic Mode",
+      "storage": "@value",
+      "kind": "bool"
+    },
+    {
+      "path": "graphics/gamma",
+      "zh": "伽马值",
+      "en": "Gamma",
+      "storage": "@value",
+      "kind": "integer"
+    },
+    {
+      "path": "graphics/hdrSettingsMigrated",
+      "zh": "HDR 设置迁移标记",
+      "en": "HDR Settings Migrated",
+      "storage": "@value",
+      "kind": "bool"
+    },
+    {
+      "path": "advancedGraphics/API",
+      "zh": "图形 API",
+      "en": "Graphics API",
+      "storage": "text",
+      "kind": "token",
+      "status": "实测",
+      "note": "已记录两种图形接口。切换后可能需要重启游戏。",
+      "source": [],
+      "codes": {
+        "kSettingAPI_DX12": "DirectX 12",
+        "kSettingAPI_Vulkan": "Vulkan"
+      }
+    },
+    {
+      "path": "advancedGraphics/locked",
+      "zh": "高级设置",
+      "en": "Advanced Settings Lock",
+      "storage": "@value",
+      "kind": "bool",
+      "status": "待核",
+      "note": "高级设置的菜单锁定状态，与配置文件是否只读无关。",
+      "source": [],
+      "aliasZh": "高级设置锁定"
+    },
+    {
+      "path": "advancedGraphics/asyncComputeEnabled",
+      "zh": "异步计算",
+      "en": "Async Compute",
+      "storage": "@value",
+      "kind": "bool"
+    },
+    {
+      "path": "advancedGraphics/transferQueuesEnabled",
+      "zh": "传输队列",
+      "en": "Transfer Queues",
+      "storage": "@value",
+      "kind": "bool"
+    },
+    {
+      "path": "advancedGraphics/shadowSoftShadows",
+      "zh": "柔和阴影",
+      "en": "Soft Shadows",
+      "storage": "text",
+      "kind": "token"
+    },
+    {
+      "path": "advancedGraphics/motionBlur",
+      "zh": "动态模糊",
+      "en": "Motion Blur",
+      "storage": "@value",
+      "kind": "bool"
+    },
+    {
+      "path": "advancedGraphics/motionBlurLimit",
+      "zh": "动态模糊上限",
+      "en": "Motion Blur Limit",
+      "storage": "@value",
+      "kind": "decimal"
+    },
+    {
+      "path": "advancedGraphics/particleLightingQuality",
+      "zh": "粒子光照质量",
+      "en": "Particle Lighting Quality",
+      "storage": "text",
+      "kind": "token",
+      "status": "实测",
+      "note": "菜单提供低、中、高、超高四档，独立于粒子质量。",
+      "source": [
+        "D:50"
+      ]
+    },
+    {
+      "path": "advancedGraphics/waterReflectionSSR",
+      "zh": "水面屏幕空间反射",
+      "en": "Water Reflection SSR",
+      "storage": "@value",
+      "kind": "bool"
+    },
+    {
+      "path": "advancedGraphics/waterRefractionQuality",
+      "zh": "水面折射质量",
+      "en": "Water Refraction Quality",
+      "storage": "text",
+      "kind": "token"
+    },
+    {
+      "path": "advancedGraphics/waterReflectionQuality",
+      "zh": "水面反射质量",
+      "en": "Water Reflection Quality",
+      "storage": "text",
+      "kind": "token"
+    },
+    {
+      "path": "advancedGraphics/waterSimulationQuality",
+      "zh": "水物理质量",
+      "en": "Water Physics Quality",
+      "storage": "@value",
+      "kind": "integer",
+      "status": "实测",
+      "note": "0 至 4 共五个位置，端点之间为 4 步。",
+      "source": [
+        "F:158"
+      ],
+      "referenceRange": [
+        0,
+        4
+      ],
+      "aliasZh": "水体物理质量"
+    },
+    {
+      "path": "advancedGraphics/waterLightingQuality",
+      "zh": "水体光照质量",
+      "en": "Water Lighting Quality",
+      "storage": "text",
+      "kind": "token"
+    },
+    {
+      "path": "advancedGraphics/furDisplayQuality",
+      "zh": "毛皮质量",
+      "en": "Fur Quality",
+      "storage": "text",
+      "kind": "token"
+    },
+    {
+      "path": "advancedGraphics/maxTexUpgradesPerFrame",
+      "zh": "每帧纹理升级上限",
+      "en": "Max Texture Upgrades Per Frame",
+      "storage": "@value",
+      "kind": "integer"
+    },
+    {
+      "path": "advancedGraphics/shadowGrassShadows",
+      "zh": "草地阴影",
+      "en": "Grass Shadows",
+      "storage": "text",
+      "kind": "token"
+    },
+    {
+      "path": "advancedGraphics/shadowParticleShadows",
+      "zh": "粒子阴影",
+      "en": "Particle Shadows",
+      "storage": "@value",
+      "kind": "bool"
+    },
+    {
+      "path": "advancedGraphics/shadowLongShadows",
+      "zh": "长阴影",
+      "en": "Long Shadows",
+      "storage": "@value",
+      "kind": "bool"
+    },
+    {
+      "path": "advancedGraphics/directionalShadowsAlpha",
+      "zh": "方向阴影透明度",
+      "en": "Directional Shadows Alpha",
+      "storage": "@value",
+      "kind": "bool"
+    },
+    {
+      "path": "advancedGraphics/worldHeightShadowQuality",
+      "zh": "世界高度阴影质量",
+      "en": "World Height Shadow Quality",
+      "storage": "@value",
+      "kind": "decimal"
+    },
+    {
+      "path": "advancedGraphics/directionalScreenSpaceShadowQuality",
+      "zh": "方向屏幕空间阴影质量",
+      "en": "Directional Screen Space Shadow Quality",
+      "storage": "@value",
+      "kind": "decimal"
+    },
+    {
+      "path": "advancedGraphics/ambientMaskVolumesHighPrecision",
+      "zh": "高精度环境遮罩体积",
+      "en": "High Precision Ambient Mask Volumes",
+      "storage": "@value",
+      "kind": "bool"
+    },
+    {
+      "path": "advancedGraphics/scatteringVolumeQuality",
+      "zh": "近距体积分辨率",
+      "en": "Near Volumetric Resolution",
+      "storage": "text",
+      "kind": "token",
+      "aliasZh": "近距离体积效果分辨率"
+    },
+    {
+      "path": "advancedGraphics/volumetricsRaymarchQuality",
+      "zh": "远距体积分辨率",
+      "en": "Far Volumetric Resolution",
+      "storage": "text",
+      "kind": "token",
+      "aliasZh": "远距离体积效果分辨率"
+    },
+    {
+      "path": "advancedGraphics/volumetricsLightingQuality",
+      "zh": "体积光照质量",
+      "en": "Volumetric Lighting Quality",
+      "storage": "text",
+      "kind": "token"
+    },
+    {
+      "path": "advancedGraphics/volumetricsRaymarchResolutionUnclamped",
+      "zh": "已解锁的体积光线步进分辨率",
+      "en": "Unlocked Volumetric Raymarch Resolution",
+      "storage": "@value",
+      "kind": "bool",
+      "aliasZh": "解除体积光线步进分辨率限制"
+    },
+    {
+      "path": "advancedGraphics/terrainShadowQuality",
+      "zh": "地形阴影质量",
+      "en": "Terrain Shadow Quality",
+      "storage": "text",
+      "kind": "token"
+    },
+    {
+      "path": "advancedGraphics/damageModelsDisabled",
+      "zh": "禁用损伤模型",
+      "en": "Damage Models Disabled",
+      "storage": "@value",
+      "kind": "bool",
+      "status": "待核",
+      "note": "名称为反向语义，需核实游戏中是否存在对应的开关。",
+      "source": []
+    },
+    {
+      "path": "advancedGraphics/decalQuality",
+      "zh": "贴花质量",
+      "en": "Decal Quality",
+      "storage": "text",
+      "kind": "token"
+    },
+    {
+      "path": "advancedGraphics/ssaoFullScreenEnabled",
+      "zh": "全解析度屏幕空间环境光遮蔽",
+      "en": "Full Resolution Screen Space Ambient Occlusion",
+      "storage": "@value",
+      "kind": "bool",
+      "aliasZh": "全分辨率屏幕空间环境光遮蔽"
+    },
+    {
+      "path": "advancedGraphics/ssaoType",
+      "zh": "SSAO 类型",
+      "en": "SSAO Type",
+      "storage": "@value",
+      "kind": "integer"
+    },
+    {
+      "path": "advancedGraphics/ssdoSampleCount",
+      "zh": "SSDO 采样数",
+      "en": "SSDO Sample Count",
+      "storage": "@value",
+      "kind": "integer"
+    },
+    {
+      "path": "advancedGraphics/ssdoUseDualRadii",
+      "zh": "SSDO 双半径",
+      "en": "SSDO Dual Radii",
+      "storage": "@value",
+      "kind": "bool"
+    },
+    {
+      "path": "advancedGraphics/ssdoResolution",
+      "zh": "SSDO 分辨率",
+      "en": "SSDO Resolution",
+      "storage": "text",
+      "kind": "token"
+    },
+    {
+      "path": "advancedGraphics/ssdoTAABlendEnabled",
+      "zh": "SSDO 时间混合",
+      "en": "SSDO TAA Blend",
+      "storage": "@value",
+      "kind": "bool"
+    },
+    {
+      "path": "advancedGraphics/ssroSampleCount",
+      "zh": "SSRO 采样数",
+      "en": "SSRO Sample Count",
+      "storage": "@value",
+      "kind": "integer"
+    },
+    {
+      "path": "advancedGraphics/snowGlints",
+      "zh": "积雪闪光",
+      "en": "Snow Glints",
+      "storage": "@value",
+      "kind": "bool"
+    },
+    {
+      "path": "advancedGraphics/POMQuality",
+      "zh": "视差遮蔽映射质量",
+      "en": "Parallax Occlusion Mapping Quality",
+      "storage": "text",
+      "kind": "token"
+    },
+    {
+      "path": "advancedGraphics/probeRelightEveryFrame",
+      "zh": "每帧更新探针光照",
+      "en": "Relight Probes Every Frame",
+      "storage": "@value",
+      "kind": "bool"
+    },
+    {
+      "path": "advancedGraphics/scalingMode",
+      "zh": "分辨率缩放",
+      "en": "Resolution Scale",
+      "storage": "text",
+      "kind": "token"
+    },
+    {
+      "path": "advancedGraphics/reflectionMSAA",
+      "zh": "反射多重采样抗锯齿",
+      "en": "Reflection MSAA",
+      "storage": "@value",
+      "kind": "integer",
+      "status": "参考",
+      "note": "与普通 MSAA 独立。X2 保存为 1；外部值 2、3 均曾显示 X4，不能由显示反推写回值。",
+      "source": [
+        "F:13"
+      ],
+      "codes": {
+        "0": "关闭",
+        "1": "X2",
+        "2": "X4"
+      }
+    },
+    {
+      "path": "advancedGraphics/lodScale",
+      "zh": "几何细节层次",
+      "en": "Geometry Level of Detail",
+      "storage": "@value",
+      "kind": "decimal",
+      "status": "参考",
+      "note": "端点 0.75 至 1，共 5 步，按等距推算每步 0.05。",
+      "source": [
+        "F:163"
+      ],
+      "referenceRange": [
+        0.75,
+        1
+      ]
+    },
+    {
+      "path": "advancedGraphics/grassLod",
+      "zh": "草地细节层次",
+      "en": "Grass Level of Detail",
+      "storage": "@value",
+      "kind": "decimal",
+      "status": "参考",
+      "note": "端点 0.5 至 3，共 10 步，按等距推算每步 0.25。",
+      "source": [
+        "F:164"
+      ],
+      "referenceRange": [
+        0.5,
+        3
+      ]
+    },
+    {
+      "path": "advancedGraphics/pedLodBias",
+      "zh": "行人细节偏移",
+      "en": "Pedestrian LOD Bias",
+      "storage": "@value",
+      "kind": "decimal"
+    },
+    {
+      "path": "advancedGraphics/vehicleLodBias",
+      "zh": "载具细节偏移",
+      "en": "Vehicle LOD Bias",
+      "storage": "@value",
+      "kind": "decimal"
+    },
+    {
+      "path": "advancedGraphics/sharpenIntensity",
+      "zh": "时间性抗锯齿锐化",
+      "en": "TAA Sharpening",
+      "storage": "@value",
+      "kind": "decimal",
+      "status": "实测",
+      "note": "始终亮显。共 80 步，首格 0.05，满格 4。可调不代表当前渲染模式实际使用。",
+      "source": [
+        "F:160"
+      ],
+      "referenceRange": [
+        0,
+        4
+      ]
+    },
+    {
+      "path": "advancedGraphics/treeQuality",
+      "zh": "树木质量",
+      "en": "Tree Quality",
+      "storage": "text",
+      "kind": "token"
+    },
+    {
+      "path": "advancedGraphics/deepsurfaceQuality",
+      "zh": "深层表面质量",
+      "en": "Deep Surface Quality",
+      "storage": "text",
+      "kind": "token"
+    },
+    {
+      "path": "advancedGraphics/treeTessellationEnabled",
+      "zh": "树木曲面细分",
+      "en": "Tree Tessellation",
+      "storage": "@value",
+      "kind": "bool"
+    },
+    {
+      "path": "video/adapterIndex",
+      "zh": "输出适配器",
+      "en": "Output Adapter",
+      "storage": "@value",
+      "kind": "integer"
+    },
+    {
+      "path": "video/outputIndex",
+      "zh": "输出显示器",
+      "en": "Output Monitor",
+      "storage": "@value",
+      "kind": "integer"
+    },
+    {
+      "path": "video/resolutionIndex",
+      "zh": "分辨率索引",
+      "en": "Resolution Index",
+      "storage": "@value",
+      "kind": "integer"
+    },
+    {
+      "path": "video/screenWidth",
+      "zh": "画面宽度",
+      "en": "Screen Width",
+      "storage": "@value",
+      "kind": "integer"
+    },
+    {
+      "path": "video/screenHeight",
+      "zh": "画面高度",
+      "en": "Screen Height",
+      "storage": "@value",
+      "kind": "integer"
+    },
+    {
+      "path": "video/resolutionIndexWindowed",
+      "zh": "窗口分辨率索引",
+      "en": "Windowed Resolution Index",
+      "storage": "@value",
+      "kind": "integer"
+    },
+    {
+      "path": "video/screenWidthWindowed",
+      "zh": "窗口宽度",
+      "en": "Windowed Width",
+      "storage": "@value",
+      "kind": "integer"
+    },
+    {
+      "path": "video/screenHeightWindowed",
+      "zh": "窗口高度",
+      "en": "Windowed Height",
+      "storage": "@value",
+      "kind": "integer"
+    },
+    {
+      "path": "video/refreshRateIndex",
+      "zh": "刷新率索引",
+      "en": "Refresh Rate Index",
+      "storage": "@value",
+      "kind": "integer"
+    },
+    {
+      "path": "video/refreshRateNumerator",
+      "zh": "刷新率分子",
+      "en": "Refresh Rate Numerator",
+      "storage": "@value",
+      "kind": "integer"
+    },
+    {
+      "path": "video/refreshRateDenominator",
+      "zh": "刷新率分母",
+      "en": "Refresh Rate Denominator",
+      "storage": "@value",
+      "kind": "integer"
+    },
+    {
+      "path": "video/windowed",
+      "zh": "屏幕类型",
+      "en": "Screen Type",
+      "storage": "@value",
+      "kind": "integer",
+      "status": "参考",
+      "note": "全屏单独保留显示设置，两种窗口模式共用一组。",
+      "source": [
+        "F:15"
+      ],
+      "codes": {
+        "0": "全屏",
+        "1": "窗口化",
+        "2": "无边框窗口化"
+      }
+    },
+    {
+      "path": "video/vSync",
+      "zh": "垂直同步",
+      "en": "VSync",
+      "storage": "@value",
+      "kind": "integer",
+      "note": "一半按显示器刷新率的一半同步。",
+      "codes": {
+        "0": "关闭",
+        "1": "开启",
+        "2": "一半"
+      }
+    },
+    {
+      "path": "video/tripleBuffered",
+      "zh": "三重缓冲",
+      "en": "Triple Buffering",
+      "storage": "@value",
+      "kind": "bool"
+    },
+    {
+      "path": "video/ReflexSettings",
+      "zh": "NVIDIA Reflex 低延迟",
+      "en": "NVIDIA Reflex",
+      "storage": "text",
+      "kind": "token",
+      "aliasZh": "NVIDIA Reflex"
+    },
+    {
+      "path": "video/pauseOnFocusLoss",
+      "zh": "失焦时暂停游戏",
+      "en": "Pause Game On Focus Loss",
+      "storage": "@value",
+      "kind": "bool",
+      "aliasZh": "失去焦点时暂停"
+    },
+    {
+      "path": "video/constrainMousePointer",
+      "zh": "约束鼠标指针",
+      "en": "Constrain Mouse Pointer",
+      "storage": "@value",
+      "kind": "bool",
+      "aliasZh": "限制鼠标指针"
+    },
+    {
+      "path": "videoCardDescription",
+      "zh": "显卡描述",
+      "en": "Video Card Description",
+      "storage": "text",
+      "kind": "text"
+    }
+  ],
+  "menu": [
+    {
+      "id": "video/adapterIndex",
+      "description": "选择所需的图形处理器作为输出适配器。",
+      "advice": "多显卡电脑优先选择独立显卡；只有一块显卡时保留当前选择。",
+      "section": "视频",
+      "zh": "输出适配器",
+      "type": "value",
+      "paths": [
+        "video/adapterIndex"
+      ]
+    },
+    {
+      "id": "video/outputIndex",
+      "description": "选择所需输出显示器。",
+      "advice": "多屏时选常用的游戏屏。可用分辨率和刷新率取决于这台显示器。",
+      "section": "视频",
+      "zh": "输出显示器",
+      "type": "value",
+      "paths": [
+        "video/outputIndex"
+      ]
+    },
+    {
+      "id": "video/resolutionIndex",
+      "description": "选择所需屏幕分辨率。",
+      "advice": "先选显示器原生分辨率。显卡吃紧时可先开超分，保留界面清晰度。",
+      "section": "视频",
+      "zh": "分辨率",
+      "type": "value",
+      "paths": [
+        "video/resolutionIndex",
+        "video/screenWidth",
+        "video/screenHeight",
+        "video/resolutionIndexWindowed",
+        "video/screenWidthWindowed",
+        "video/screenHeightWindowed"
+      ]
+    },
+    {
+      "id": "video/refreshRateIndex",
+      "description": "选择所需刷新率。",
+      "advice": "选择显示器稳定支持的高刷新率。提高刷新率本身不会提高游戏帧率。",
+      "menuHint": "全屏时可调；窗口化和无边框窗口化时灰显。",
+      "section": "视频",
+      "zh": "刷新率",
+      "type": "value",
+      "paths": [
+        "video/refreshRateIndex",
+        "video/refreshRateNumerator",
+        "video/refreshRateDenominator"
+      ]
+    },
+    {
+      "id": "video/windowed",
+      "description": "选择全屏模式、窗口化模式或无边框窗口化模式。",
+      "advice": "常切换应用可选无边框窗口化；需要单独指定刷新率时选全屏。",
+      "menuHint": "全屏使用独立的分辨率和刷新率。窗口化与无边框窗口化共用另一组。",
+      "section": "视频",
+      "zh": "屏幕类型",
+      "type": "value",
+      "paths": [
+        "video/windowed"
+      ]
+    },
+    {
+      "id": "video/vSync",
+      "description": "同步渲染帧率和显示器刷新率。此选项可帮助减少画面撕裂。",
+      "advice": "有撕裂时开启。若帧率难以稳定跟上刷新率，可选“一半”，代价是操作响应变慢。",
+      "section": "视频",
+      "zh": "垂直同步",
+      "type": "value",
+      "paths": [
+        "video/vSync"
+      ]
+    },
+    {
+      "id": "video/ReflexSettings",
+      "description": "降低受图形处理器限制情况下造成的输入延迟。",
+      "advice": "显卡负载高、瞄准有延迟时可启用。“提升”可能增加功耗和发热。",
+      "section": "视频",
+      "zh": "NVIDIA Reflex 低延迟",
+      "type": "value",
+      "paths": [
+        "video/ReflexSettings"
+      ]
+    },
+    {
+      "id": "video/tripleBuffered",
+      "description": "开启三重缓冲可能有助于改善图形稳定性，但会稍微占用更多图形处理器内存。",
+      "advice": "开启垂直同步后若画面时快时慢，可开启三重缓冲；显存紧张时可关闭。",
+      "section": "视频",
+      "zh": "三重缓冲",
+      "type": "value",
+      "paths": [
+        "video/tripleBuffered"
+      ]
+    },
+    {
+      "id": "video/pauseOnFocusLoss",
+      "description": "在故事模式，当游戏窗口不是当前选择的窗口时暂停游戏。",
+      "advice": "经常切出游戏时建议开启，避免离开窗口时剧情继续推进。",
+      "section": "视频",
+      "zh": "失焦时暂停游戏",
+      "type": "value",
+      "paths": [
+        "video/pauseOnFocusLoss"
+      ]
+    },
+    {
+      "id": "video/constrainMousePointer",
+      "description": "限制鼠标指针的移动范围，防止它移出游戏窗口。",
+      "advice": "多屏玩游戏时建议开启，避免误点其他窗口；常跨屏操作时可关闭。",
+      "section": "视频",
+      "zh": "约束鼠标指针",
+      "type": "value",
+      "paths": [
+        "video/constrainMousePointer"
+      ]
+    },
+    {
+      "id": "graphics/graphicsQualityPreset",
+      "description": "根据硬件能力，全局调整图形质量预设。",
+      "advice": "想快速调整多项画质，可在游戏内选择预设。已有自定义搭配时建议单项调整。",
+      "section": "图形",
+      "zh": "质量预设等级",
+      "type": "slider",
+      "paths": [
+        "graphics/graphicsQualityPreset"
+      ]
+    },
+    {
+      "id": "graphics/textureQuality",
+      "description": "调整纹理质量。此选项可改变视线内的物品、建筑物和环境的细节层次。",
+      "advice": "显存充足时优先调高，衣料和岩石纹理会更清楚。转动视角时频繁卡顿且显存吃紧，可降一档。",
+      "section": "图形",
+      "zh": "纹理质量",
+      "type": "value",
+      "paths": [
+        "graphics/textureQuality"
+      ]
+    },
+    {
+      "id": "graphics/anisotropicFiltering",
+      "description": "较高数值可使物品的纹理在从掠射角处（非正面视角）观察时更加稳定。",
+      "advice": "远处道路纹理发糊时可选 X16，通常开销较小。性能吃紧可退到 X8。",
+      "section": "图形",
+      "zh": "各向异性过滤",
+      "type": "value",
+      "paths": [
+        "graphics/anisotropicFiltering"
+      ]
+    },
+    {
+      "id": "graphics/lightingQuality",
+      "description": "调整太阳、月亮及本地光照的光照质量。",
+      "advice": "夜间城镇的灯火最能看出差异。灯光密集处掉帧，可先降到中。",
+      "section": "图形",
+      "zh": "光照质量",
+      "type": "value",
+      "paths": [
+        "graphics/lightingQuality"
+      ]
+    },
+    {
+      "id": "graphics/ambientLightingQuality",
+      "description": "调整全局的光照，例如天空的非直射光照。",
+      "advice": "间接光影响屋檐下和背光面的明暗。先选高，显卡吃紧再降到中。",
+      "section": "图形",
+      "zh": "全局照明质量",
+      "type": "value",
+      "paths": [
+        "graphics/ambientLightingQuality"
+      ]
+    },
+    {
+      "id": "graphics/shadowQuality",
+      "description": "调整太阳、月亮及本地光照的阴影质量。",
+      "advice": "高档能保留清晰的近处投影。林地或城镇掉帧时可降到中。",
+      "section": "图形",
+      "zh": "阴影质量",
+      "type": "value",
+      "paths": [
+        "graphics/shadowQuality"
+      ]
+    },
+    {
+      "id": "graphics/farShadowQuality",
+      "description": "调整远距离阴影的细节层次。",
+      "advice": "开阔地带的远山和树林更容易看出差异。想减轻负载，可先降远影，保留近处阴影。",
+      "section": "图形",
+      "zh": "远影质量",
+      "type": "value",
+      "paths": [
+        "graphics/farShadowQuality"
+      ]
+    },
+    {
+      "id": "graphics/ssao",
+      "description": "调整两个表面重叠时的环境阴影的质量。",
+      "advice": "中档就能让墙角和物体接触处更有层次。想省性能可先关闭全解析度选项。",
+      "section": "图形",
+      "zh": "屏幕空间环境光遮蔽",
+      "type": "value",
+      "paths": [
+        "graphics/ssao"
+      ]
+    },
+    {
+      "id": "graphics/reflectionQuality",
+      "description": "调整粗糙及光滑表面上的反射分辨率。",
+      "advice": "雨后街道和湿地的反射开销较大。以中档起步，倒影太粗糙时再调高。",
+      "section": "图形",
+      "zh": "反射质量",
+      "type": "value",
+      "paths": [
+        "graphics/reflectionQuality"
+      ]
+    },
+    {
+      "id": "graphics/mirrorQuality",
+      "description": "调整镜面反射质量。",
+      "advice": "主要影响镜子里的景物。很少近看镜子时，中档通常够用。",
+      "section": "图形",
+      "zh": "镜面质量",
+      "type": "value",
+      "paths": [
+        "graphics/mirrorQuality"
+      ]
+    },
+    {
+      "id": "graphics/waterQuality",
+      "description": "调整水折射、反射及物理质量。有经验的用户可以在“高级图形”部分更多地自定义水面质量。",
+      "advice": "先选中档。涉水时掉帧可单独调低水物理质量，保留水面倒影。",
+      "menuHint": "低、中、高。单改水面折射质量、水面反射质量或水物理质量后，上层显示自定义，改回子项仍保留自定义。",
+      "section": "图形",
+      "zh": "水面质量",
+      "type": "value",
+      "paths": [
+        "graphics/waterQuality"
+      ]
+    },
+    {
+      "id": "graphics/volumetricsQuality",
+      "description": "调整雾、云等体积特效的分辨率及着色质量。",
+      "advice": "雾天或穿过林间光束时掉帧，可先选中档，再单独调整近处云雾。",
+      "menuHint": "低、中、高、超高。近距、远距体积分辨率和体积光照质量随档位变化。单改其中一项后显示自定义，改回仍保留自定义。",
+      "section": "图形",
+      "zh": "体积质量",
+      "type": "value",
+      "paths": [
+        "graphics/volumetricsQuality"
+      ]
+    },
+    {
+      "id": "graphics/particleQuality",
+      "description": "调整粒子特效的数量及质量，例如漂浮的火星和雪。",
+      "advice": "火星、飘雪密集时更容易看出差别。交火时掉帧可降到中。",
+      "section": "图形",
+      "zh": "粒子质量",
+      "type": "value",
+      "paths": [
+        "graphics/particleQuality"
+      ]
+    },
+    {
+      "id": "graphics/tessellation",
+      "description": "曲面细分为树木、变形的雪、泥地和水面等特定表面添加几何细节。",
+      "advice": "泥地车辙和雪地脚印更能体现细分效果。优先帧率时可用中档。",
+      "section": "图形",
+      "zh": "曲面细分质量",
+      "type": "value",
+      "paths": [
+        "graphics/tessellation"
+      ]
+    },
+    {
+      "id": "graphics/dlssIndex",
+      "description": "选择 DLSS 所使用的质量模式。",
+      "advice": "先选质量，显卡负载仍高时改用平衡或性能。渲染分辨率越低，细枝等细节越容易丢失。",
+      "menuHint": "开启后 FSR 2 关闭并灰显。TAA、FXAA、MSAA 依次灰显为高、关闭、关闭；在菜单中关闭超分后恢复原组合。",
+      "section": "图形",
+      "zh": "NVIDIA DLSS",
+      "type": "value",
+      "paths": [
+        "graphics/dlssIndex",
+        "graphics/dlssQuality"
+      ]
+    },
+    {
+      "id": "graphics/dlssSharpen",
+      "description": "调整 DLSS 的图形锐化强度。",
+      "advice": "画面偏软时逐格增加；头发、树枝周围出现亮边时调低。锐化无法补回缺失的细节。",
+      "menuHint": "共 20 步。管理器仅在开启 DLSS 时允许调节，关闭后保留原值。",
+      "section": "图形",
+      "zh": "NVIDIA DLSS 锐化",
+      "type": "slider",
+      "paths": [
+        "graphics/dlssSharpen"
+      ]
+    },
+    {
+      "id": "graphics/fsr2Index",
+      "description": "选择用于 FSR 2 的质量模式。",
+      "advice": "从质量档开始。需要更高帧率可改用平衡或性能，留意移动时的植被轮廓。",
+      "menuHint": "开启后 DLSS 关闭并灰显。TAA、FXAA、MSAA 依次灰显为高、关闭、关闭；在菜单中关闭超分后恢复原组合。",
+      "section": "图形",
+      "zh": "AMD FSR 2",
+      "type": "value",
+      "paths": [
+        "graphics/fsr2Index"
+      ]
+    },
+    {
+      "id": "graphics/fsr2Sharpen",
+      "description": "调整 FSR 2 的图形锐化强度。",
+      "advice": "先用较低强度，再看草叶和远处屋顶。纹理发硬或边缘闪烁时调低。",
+      "menuHint": "0 至 1，共 20 步，首格 0.05。仅在开启 FSR 2 时可调，关闭后保留原值。",
+      "section": "图形",
+      "zh": "AMD FSR 2 锐化",
+      "type": "slider",
+      "paths": [
+        "graphics/fsr2Sharpen"
+      ]
+    },
+    {
+      "id": "graphics/taa",
+      "description": "时间性抗锯齿通过重新使用前几帧来改善图形质量。此选项能帮助减少物品边缘出现锯齿或异常锋利的可能性。",
+      "advice": "原生分辨率下可从中档开始。移动时树叶闪烁可调高，画面偏软可适量锐化。",
+      "menuHint": "档位：关闭、中、高。读取时保留配置原值。在游戏菜单中开启超分后灰显为高，关闭后恢复先前档位。",
+      "section": "图形",
+      "zh": "时间性抗锯齿",
+      "type": "value",
+      "paths": [
+        "graphics/taa"
+      ]
+    },
+    {
+      "id": "graphics/fxaaEnabled",
+      "description": "启用快速近似抗锯齿以减少物品边缘出现锯齿或异常锋利的可能性。",
+      "advice": "开销较小，但可能使细节变软。已有时间性抗锯齿且边缘平滑时可关闭。",
+      "menuHint": "开启超分时灰显为关闭。在菜单中关闭超分后恢复原档，三种抗锯齿可以同时开启。",
+      "section": "图形",
+      "zh": "快速近似抗锯齿",
+      "type": "value",
+      "paths": [
+        "graphics/fxaaEnabled"
+      ]
+    },
+    {
+      "id": "graphics/msaa",
+      "description": "一键开关多重采样抗锯齿，用于柔化物品和其他几何图形的边缘。",
+      "advice": "高分辨率下开销较大。优先帧率时关闭；几何边缘仍有明显锯齿且性能充足时再试 X2。",
+      "menuHint": "关闭、X2、X4。开启超分时灰显为关闭，在菜单中关闭超分后恢复原档。与反射多重采样抗锯齿独立。",
+      "section": "图形",
+      "zh": "多重采样抗锯齿",
+      "type": "value",
+      "paths": [
+        "graphics/msaa"
+      ]
+    },
+    {
+      "id": "graphics:brightnessCalibration",
+      "description": "校准您的屏幕以调整游戏内显示的亮度。",
+      "advice": "在常用环境光下按游戏内校准图调整，保留暗部细节，避免黑色发灰。",
+      "section": "图形",
+      "zh": "亮度校准",
+      "type": "entry",
+      "paths": []
+    },
+    {
+      "id": "advancedGraphics/locked",
+      "description": "这些设置适用于有经验的用户。变更此部分的选项可能会对游戏的性能与稳定性造成负面影响。",
+      "advice": "需要分别调整水面、云雾等效果时再解除锁定。锁定本身不会提高帧率。",
+      "menuHint": "锁定会使下方高级图形选项灰显，保留各项原值。",
+      "section": "高级图形",
+      "zh": "高级设置",
+      "type": "value",
+      "paths": [
+        "advancedGraphics/locked"
+      ]
+    },
+    {
+      "id": "advancedGraphics/API",
+      "description": "选择游戏使用的默认图形 API。",
+      "advice": "优先保留运行稳定的接口。切换后可能需要重启，帧率差异取决于显卡和驱动。",
+      "section": "高级图形",
+      "zh": "图形 API",
+      "type": "value",
+      "paths": [
+        "advancedGraphics/API"
+      ]
+    },
+    {
+      "id": "advancedGraphics/scatteringVolumeQuality",
+      "description": "提高接近镜头的云雾渲染质量。",
+      "advice": "浓雾近景占满屏幕时开销较大。先选中档，雾气颗粒明显时再调高。",
+      "section": "高级图形",
+      "zh": "近距体积分辨率",
+      "type": "value",
+      "paths": [
+        "advancedGraphics/scatteringVolumeQuality"
+      ]
+    },
+    {
+      "id": "advancedGraphics/volumetricsRaymarchQuality",
+      "description": "提高远距离的云雾渲染质量。",
+      "advice": "主要影响远山雾层和天边云朵。常在开阔地带远眺可选高，优先帧率选中。",
+      "section": "高级图形",
+      "zh": "远距体积分辨率",
+      "type": "value",
+      "paths": [
+        "advancedGraphics/volumetricsRaymarchQuality"
+      ]
+    },
+    {
+      "id": "advancedGraphics/volumetricsLightingQuality",
+      "description": "调整光束和云等体积效果的光照质量。",
+      "advice": "晨雾中的阳光和林间光束最明显。中档可兼顾光影层次与帧率。",
+      "section": "高级图形",
+      "zh": "体积光照质量",
+      "type": "value",
+      "paths": [
+        "advancedGraphics/volumetricsLightingQuality"
+      ]
+    },
+    {
+      "id": "advancedGraphics/volumetricsRaymarchResolutionUnclamped",
+      "description": "允许体积光线数量根据屏幕分辨率进行自由缩放，以提升云朵细节。",
+      "advice": "高分辨率下可能明显增加显卡负载。先关闭，想改善云层细节且帧率有余量时再开。",
+      "menuHint": "此项独立于体积质量，调整它不会使体积质量变为自定义。",
+      "section": "高级图形",
+      "zh": "已解锁的体积光线步进分辨率",
+      "type": "value",
+      "paths": [
+        "advancedGraphics/volumetricsRaymarchResolutionUnclamped"
+      ]
+    },
+    {
+      "id": "advancedGraphics/particleLightingQuality",
+      "description": "调整粒子光照所使用的纹理的细节。",
+      "advice": "留意烟尘在火光下的明暗。爆炸或交火时掉帧可降到中，不必减少粒子数量。",
+      "section": "高级图形",
+      "zh": "粒子光照质量",
+      "type": "value",
+      "paths": [
+        "advancedGraphics/particleLightingQuality"
+      ]
+    },
+    {
+      "id": "advancedGraphics/shadowSoftShadows",
+      "description": "调整柔和阴影的质量。较远处的光源会制造出柔和阴影。",
+      "advice": "阴影边缘过硬时可选中或高；若偏好清晰轮廓或需要节省性能，可调低。",
+      "section": "高级图形",
+      "zh": "柔和阴影",
+      "type": "value",
+      "paths": [
+        "advancedGraphics/shadowSoftShadows"
+      ]
+    },
+    {
+      "id": "advancedGraphics/shadowGrassShadows",
+      "description": "调整植被阴影的质量。",
+      "advice": "大片草场中阴影更密集。骑行时掉帧可降到低，保留草地绘制距离。",
+      "section": "高级图形",
+      "zh": "草地阴影",
+      "type": "value",
+      "paths": [
+        "advancedGraphics/shadowGrassShadows"
+      ]
+    },
+    {
+      "id": "advancedGraphics/shadowLongShadows",
+      "description": "启用日落和日出时的长阴影。",
+      "advice": "喜欢晨昏景色可开启。若只在日出、日落时掉帧，可优先关闭。",
+      "section": "高级图形",
+      "zh": "长阴影",
+      "type": "value",
+      "paths": [
+        "advancedGraphics/shadowLongShadows"
+      ]
+    },
+    {
+      "id": "advancedGraphics/ssaoFullScreenEnabled",
+      "description": "调整两个表面重叠时的环境阴影的质量。最高分辨率的环境光遮蔽比标准的环境光遮蔽能使阴影以更高分辨率渲染，但是会耗费更多的图形处理器功率。",
+      "advice": "先用标准环境光遮蔽。若细小接触阴影粗糙且显卡有余量，再开启全解析度。",
+      "section": "高级图形",
+      "zh": "全解析度屏幕空间环境光遮蔽",
+      "type": "value",
+      "paths": [
+        "advancedGraphics/ssaoFullScreenEnabled"
+      ]
+    },
+    {
+      "id": "advancedGraphics/waterRefractionQuality",
+      "description": "调整水折射的细节。",
+      "advice": "浅水中河床和石块的扭曲最明显。中档通常够用，常近看水下细节再调高。",
+      "section": "高级图形",
+      "zh": "水面折射质量",
+      "type": "value",
+      "paths": [
+        "advancedGraphics/waterRefractionQuality"
+      ]
+    },
+    {
+      "id": "advancedGraphics/waterReflectionQuality",
+      "description": "调整水反射的细节。",
+      "advice": "湖面和河岸倒影模糊时调高。靠近大片水域掉帧可先降到中。",
+      "section": "高级图形",
+      "zh": "水面反射质量",
+      "type": "value",
+      "paths": [
+        "advancedGraphics/waterReflectionQuality"
+      ]
+    },
+    {
+      "id": "advancedGraphics/waterSimulationQuality",
+      "description": "调整水物理模拟的细节。",
+      "advice": "先从中间位置开始。骑马涉水或划船时掉帧，可向左调一格以减少波纹模拟开销。",
+      "menuHint": "实测共 4 步。水面质量为低、中、高时分别位于第 1、2、3 步。",
+      "section": "高级图形",
+      "zh": "水物理质量",
+      "type": "slider",
+      "paths": [
+        "advancedGraphics/waterSimulationQuality"
+      ]
+    },
+    {
+      "id": "advancedGraphics/scalingMode",
+      "description": "通过强制游戏进行一定程度的渲染，并配合您的分辨率设置以调整内部渲染分辨率。此选项能提高图像质量。提高此数值将不会提高游戏显示的分辨率。",
+      "advice": "关闭时按原分辨率渲染。低于 1 倍可减轻负载但会变糊；高于 1 倍能改善边缘，开销也明显增加。",
+      "menuHint": "开启超分时灰显为关闭，关闭超分后恢复原比例。",
+      "section": "高级图形",
+      "zh": "分辨率缩放",
+      "type": "value",
+      "paths": [
+        "advancedGraphics/scalingMode"
+      ]
+    },
+    {
+      "id": "advancedGraphics/sharpenIntensity",
+      "description": "调整时间性抗锯齿的图形锐化强度。此选项在时间性抗锯齿开启时能更多地控制物体的清晰度，但会在较高值时出现异常锋利，或较低值时出现模糊。",
+      "advice": "开启时间性抗锯齿后，画面偏软可逐格调高。树枝出现白边或细纹闪烁时调低。",
+      "menuHint": "始终亮显。0 至 4，共 80 步，首格 0.05。可调不代表当前渲染模式实际使用锐化。",
+      "section": "高级图形",
+      "zh": "时间性抗锯齿锐化",
+      "type": "slider",
+      "paths": [
+        "advancedGraphics/sharpenIntensity"
+      ]
+    },
+    {
+      "id": "advancedGraphics/motionBlur",
+      "description": "在相对镜头移动的物体上应用模糊。",
+      "advice": "快速转动镜头时想看清目标可关闭；喜欢连续的运动感可开启。",
+      "section": "高级图形",
+      "zh": "动态模糊",
+      "type": "value",
+      "paths": [
+        "advancedGraphics/motionBlur"
+      ]
+    },
+    {
+      "id": "advancedGraphics/reflectionMSAA",
+      "description": "一键开关镜面和其他反射表面的多重采样抗锯齿。",
+      "advice": "只影响倒影中的锯齿。通常可关闭；镜面边缘明显闪烁时再试 X2。",
+      "section": "高级图形",
+      "zh": "反射多重采样抗锯齿",
+      "type": "value",
+      "paths": [
+        "advancedGraphics/reflectionMSAA"
+      ],
+      "menuHint": "关闭、X2、X4。与普通多重采样抗锯齿独立。"
+    },
+    {
+      "id": "advancedGraphics/lodScale",
+      "description": "调整精细物品的绘制距离，例如台灯、武器与载具。",
+      "advice": "远处物品突然出现时可向右调。城镇里帧率偏低时，可向左一格减少远处物件。",
+      "menuHint": "实测从最左到最右共 5 步。",
+      "section": "高级图形",
+      "zh": "几何细节层次",
+      "type": "slider",
+      "paths": [
+        "advancedGraphics/lodScale"
+      ]
+    },
+    {
+      "id": "advancedGraphics/grassLod",
+      "description": "调整草地的绘制距离。较高的设置将会开启草地阴影。",
+      "advice": "草原骑行时掉帧可缩短绘制距离。高档可能启用草地阴影，具体触发档位尚未确认。",
+      "menuHint": "实测从最左到最右共 10 步。",
+      "section": "高级图形",
+      "zh": "草地细节层次",
+      "type": "slider",
+      "paths": [
+        "advancedGraphics/grassLod"
+      ]
+    },
+    {
+      "id": "advancedGraphics/treeQuality",
+      "description": "调整植被和树木替代物的绘制距离。",
+      "advice": "山坡树林切换细节太明显时可调高。森林中掉帧可降到中，减少远处植被负载。",
+      "section": "高级图形",
+      "zh": "树木质量",
+      "type": "value",
+      "paths": [
+        "advancedGraphics/treeQuality"
+      ]
+    },
+    {
+      "id": "advancedGraphics/POMQuality",
+      "description": "调整特定表面的深度精细度的质量。此选项能给地面与天花板纹理带来更多着色与细节。",
+      "advice": "近看地面凹凸和室内天花板时更明显。优先帧率选中，喜欢近景细节可调高。",
+      "section": "高级图形",
+      "zh": "视差遮蔽映射质量",
+      "type": "value",
+      "paths": [
+        "advancedGraphics/POMQuality"
+      ]
+    },
+    {
+      "id": "advancedGraphics/decalQuality",
+      "description": "调整贴花的回收速度和绘制距离，例如弹孔。",
+      "advice": "想让远处的弹孔可见更久，可调高。频繁交火时性能吃紧可用中档。",
+      "section": "高级图形",
+      "zh": "贴花质量",
+      "type": "value",
+      "paths": [
+        "advancedGraphics/decalQuality"
+      ]
+    },
+    {
+      "id": "advancedGraphics/furDisplayQuality",
+      "description": "调整动物、服装和道具上的毛皮渲染质量。",
+      "advice": "近看动物和毛皮服装时差别较大。优先帧率可选中，常拍近景可选高。",
+      "section": "高级图形",
+      "zh": "毛皮质量",
+      "type": "value",
+      "paths": [
+        "advancedGraphics/furDisplayQuality"
+      ]
+    },
+    {
+      "id": "advancedGraphics/treeTessellationEnabled",
+      "description": "树干的曲面细分。",
+      "advice": "近看树干时轮廓更立体，密林中开销较大。林区掉帧时可优先关闭。",
+      "section": "高级图形",
+      "zh": "树木曲面细分",
+      "type": "value",
+      "paths": [
+        "advancedGraphics/treeTessellationEnabled"
+      ]
+    }
+  ]
+}
