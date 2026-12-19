@@ -73,6 +73,18 @@ fn deployment(home: &std::path::Path, args: &[&str]) -> Result<Value> {
             deploy::set_readonly(home, &target, revision, *action == "lock")?;
             Ok(json!({"ok":true,"readonly":*action == "lock"}))
         }
+        ["profile", "matches", live] => {
+            let current = Snapshot::load(&target)?;
+            if rdr2gm::edit::revision(&current.raw) != *live {
+                return Err(store::conflict());
+            }
+            let report = deploy::profile_matches(home, &current)?;
+            rdr2gm::guard::ensure_idle()?;
+            if deploy::live_revision(&target)? != *live {
+                return Err(store::conflict());
+            }
+            Ok(report)
+        }
         ["apply", "preview", name, live, source] => {
             let current = Snapshot::load(&target)?;
             let plan = Snapshot::load(&store::profile(home, name)?)?;
@@ -154,11 +166,14 @@ fn run() -> Result<Value> {
                 "workspace [ROOT]", "startup [ROOT]", "status", "summary",
                 "settings list", "settings get [PATH]", "menu", "diff OTHER_XML",
                 "visibility list|reset", "visibility set ID auto|show|hide",
-                "profile list", "profile save NAME", "profile diff NAME",
+                "profile list", "profile matches LIVE_REV", "profile save NAME", "profile diff NAME",
+                "profile note NAME REV text:NOTE",
                 "profile rename NAME REV NEW_NAME", "profile trash NAME REV",
                 "profile recycled", "profile recover ID REV NEW_NAME",
                 "preview PATH VALUE", "rehearse PATH VALUE", "profile derive NAME PATH VALUE",
                 "draft model|preview|rehearse REV [PATH=VALUE ...]",
+                "draft compare REV live [PATH=VALUE ...]",
+                "draft compare REV profile NAME [PATH=VALUE ...]",
                 "draft save REV [PATH=VALUE ...] --profile NAME",
                 "draft save-as REV NAME [PATH=VALUE ...]",
                 "apply preview NAME LIVE_REV PROFILE_REV", "apply NAME LIVE_REV PROFILE_REV keep",
@@ -174,7 +189,8 @@ fn run() -> Result<Value> {
     if matches!(
         args.first(),
         Some(&"backup" | &"restore" | &"protection" | &"apply")
-    ) {
+    ) || matches!(args.as_slice(), ["profile", "matches", ..])
+    {
         if path.is_some() || input.is_some() {
             return Err(Error(
                 "SOURCE_CONFLICT",
@@ -204,6 +220,25 @@ fn run() -> Result<Value> {
     match args.as_slice() {
         ["startup"] | ["startup", _] => {
             Ok(json!({"root":root,"settings":paths::game()?,"idle":true}))
+        }
+        ["draft", "compare", rev, target @ ..] => {
+            let before = load()?;
+            if rdr2gm::edit::revision(&before.raw) != *rev {
+                return Err(store::conflict());
+            }
+            let (reference, edits) = match target {
+                ["live", edits @ ..] => (initial, edits),
+                ["profile", name, edits @ ..] => {
+                    (Snapshot::load(&store::profile(&home, name)?)?, edits)
+                }
+                _ => return Err(Error("USAGE", "请选择游戏当前配置或指定方案。".into())),
+            };
+            let current = if edits.is_empty() {
+                before
+            } else {
+                rdr2gm::edit::batch(&before, edits)?.0
+            };
+            Ok(diff(&reference.fields, &current.fields))
         }
         ["draft", action, rev, entries @ ..] => {
             let (name, edits) = match *action {
@@ -279,6 +314,7 @@ fn run() -> Result<Value> {
         ["menu"] | ["visibility", "list"] | ["workspace"] | ["workspace", _] => {
             let live_revision = rdr2gm::edit::revision(&initial.raw);
             let live_readonly = initial.readonly;
+            let game_api = json!(rdr2gm::config::val(&initial.fields, "advancedGraphics/API"));
             let snap = if path.is_none() && input.is_none() {
                 initial
             } else {
@@ -289,6 +325,16 @@ fn run() -> Result<Value> {
             model["revision"] = json!(rdr2gm::edit::revision(&snap.raw));
             model["liveRevision"] = json!(live_revision);
             model["liveReadonly"] = json!(live_readonly);
+            model["gameApi"] = game_api;
+            if input.is_some() {
+                model["note"] = json!(store::profile_note(&snap.raw));
+                let modified = source()?
+                    .metadata()
+                    .and_then(|m| m.modified())
+                    .ok()
+                    .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok());
+                model["modifiedMs"] = json!(modified.map(|d| d.as_millis() as u64));
+            }
             model["upscaler"] = menu::mode(&cat, &snap.fields);
             model["api"] = json!(rdr2gm::config::val(&snap.fields, "advancedGraphics/API"));
             if args[0] == "workspace" {
@@ -312,6 +358,10 @@ fn run() -> Result<Value> {
         ["visibility", "reset"] => {
             store::save_prefs(&home, &Default::default())?;
             Ok(json!({"reset":true}))
+        }
+        ["profile", "note", name, rev, text] if path.is_none() && input.is_none() => {
+            let revision = store::annotate(&home, name, rev, text)?;
+            Ok(json!({"revision": revision}))
         }
         ["profile", "list"] => Ok(json!(store::list(&home)?)),
         ["profile", "recycled"] => Ok(json!({"items":store::recycled(&home)?})),

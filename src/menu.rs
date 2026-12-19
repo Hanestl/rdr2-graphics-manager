@@ -38,6 +38,8 @@ pub fn mode(cat: &Value, fields: &Fields) -> Value {
             Some("1") => Some("DLSS 平衡"),
             Some("2") => Some("DLSS 质量"),
             Some("3") => Some("DLSS 超高性能"),
+            Some("4") => Some("DLSS 超高质量"),
+            Some("6") => Some("DLSS 自动"),
             _ => None,
         },
         _ => None,
@@ -146,6 +148,7 @@ pub fn menu_with_baseline(
             if !dlss.is_null() {
                 row["upscaleView"] = json!({
                     "source": upscale_view(id, current, false),
+                    "off": upscale_view(id, Some("off"), true),
                     "dlss": dlss,
                     "fsr2": upscale_view(id, Some("fsr2"), true),
                 });
@@ -157,5 +160,27 @@ pub fn menu_with_baseline(
             row
         })
         .collect();
-    json!({"visible":entries.iter().filter(|r|r["visible"]==true).count(),"total":entries.len(),"items":entries})
+    let bound: std::collections::BTreeSet<_> = entries
+        .iter()
+        .flat_map(|item| item["paths"].as_array().unwrap())
+        .filter_map(Value::as_str)
+        .collect();
+    // Only known graphics fields without independent controls. Never surface device metadata.
+    let hidden: Vec<_> = cat["fields"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|field| {
+            let path = field["path"].as_str()?;
+            if !path.starts_with("advancedGraphics/") || bound.contains(path) {
+                return None;
+            }
+            let value = val(fields, path)?;
+            Some(json!({"path": path, "zh": field["zh"], "value": value}))
+        })
+        .collect();
+    json!({
+        "visible": entries.iter().filter(|r| r["visible"] == true).count(),
+        "total": entries.len(), "items": entries, "hiddenFields": hidden
+    })
 }

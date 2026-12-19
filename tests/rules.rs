@@ -24,7 +24,7 @@ fn sample(d: &str, q: &str, f: &str) -> Snapshot {
 
 #[test]
 fn restores_only_known_pre_upscale_aa() {
-    let src = sample("5", "0", "0");
+    let src = sample("0", "5", "0");
     let (on, changes) =
         batch(&src, &["graphics/fsr2Sharpen=0.05", "graphics/fsr2Index=3"]).unwrap();
     assert_eq!(changes["count"], 5);
@@ -32,8 +32,8 @@ fn restores_only_known_pre_upscale_aa() {
         ("graphics/taa", "kSettingLevel_High"),
         ("graphics/fxaaEnabled", "false"),
         ("graphics/msaa", "0"),
-        ("graphics/dlssQuality", "0"),
-        ("graphics/dlssIndex", "5"),
+        ("graphics/dlssQuality", "5"),
+        ("graphics/dlssIndex", "0"),
     ] {
         assert_eq!(val(&on.fields, key), Some(v));
     }
@@ -53,7 +53,7 @@ fn restores_only_known_pre_upscale_aa() {
 
 #[test]
 fn dlss_uses_pair_and_preserves_manual_or_unknown_literals() {
-    for (q, index) in [("0", "4"), ("2", "2")] {
+    for (q, index) in [("0", "5"), ("2", "3")] {
         let src = sample("0", q, "0");
         assert_eq!(menu::mode(&catalog(), &src.fields)["active"], "dlss");
         assert_eq!(
@@ -74,6 +74,28 @@ fn dlss_uses_pair_and_preserves_manual_or_unknown_literals() {
         src.raw
             .replace(r#"motionBlur value="true""#, r#"motionBlur value="false""#)
     );
+}
+
+#[test]
+fn hidden_graphics_are_read_only_and_independent_of_list_preferences() {
+    let src = sample("0", "5", "0");
+    let raw = src.raw.replace(
+        "</advancedGraphics>",
+        "<waterLightingQuality>kSettingLevel_Ultra</waterLightingQuality><unknown value='private'/></advancedGraphics>",
+    );
+    let source = Snapshot {
+        fields: parse(&raw).unwrap(),
+        raw,
+        readonly: true,
+    };
+    let prefs = [("graphics/taa".into(), "hide".into())].into();
+    let model = menu::menu(&catalog(), &source.fields, &prefs);
+    let fields = model["hiddenFields"].as_array().unwrap();
+    assert_eq!(fields.len(), 1);
+    let key = "advancedGraphics/waterLightingQuality";
+    assert_eq!(fields[0]["path"], key);
+    assert_eq!(fields[0]["value"], "kSettingLevel_Ultra");
+    assert!(preview(&source, key, "kSettingLevel_High").is_err());
 }
 
 #[test]
@@ -101,7 +123,7 @@ fn transfer_keeps_local_api_and_inactive_sharpening() {
         &src,
         &[
             "advancedGraphics/API=kSettingAPI_DX12",
-            "graphics/dlssIndex=2",
+            "graphics/dlssIndex=3",
             "graphics/dlssSharpen=0.75",
         ],
     )

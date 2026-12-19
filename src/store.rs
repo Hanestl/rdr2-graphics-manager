@@ -130,6 +130,83 @@ pub fn save_batch(
     Ok(dest)
 }
 
+// A trailing, versioned XML comment moves with the plan. Hex keeps arbitrary
+// text (including -- and XML delimiters) out of the XML syntax.
+const NOTE_START: &str = "<!--rdr2gm-note-v1:";
+
+fn decode_note(encoded: &str) -> Result<String> {
+    let bad = || Error("BAD_NOTE", "备注格式无效，未修改方案。".into());
+    if encoded.len() > 960 || !encoded.len().is_multiple_of(2) || !encoded.is_ascii() {
+        return Err(bad());
+    }
+    let bytes = (0..encoded.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&encoded[i..i + 2], 16).map_err(|_| bad()))
+        .collect::<Result<Vec<_>>>()?;
+    String::from_utf8(bytes).map_err(|_| bad())
+}
+
+fn split_note(raw: &str) -> Result<(&str, String)> {
+    if let Some(body) = raw.strip_suffix("-->")
+        && let Some((base, encoded)) = body.rsplit_once(NOTE_START)
+        && !encoded.contains("-->")
+    {
+        return Ok((base, decode_note(encoded)?));
+    }
+    Ok((raw, String::new()))
+}
+
+pub fn profile_note(raw: &str) -> String {
+    split_note(raw).map(|(_, note)| note).unwrap_or_default()
+}
+
+pub fn annotate(home: &Path, name: &str, rev: &str, value: &str) -> Result<String> {
+    let text = if let Some(hex) = value.strip_prefix("utf8:") {
+        decode_note(hex)?
+    } else if let Some(plain) = value.strip_prefix("text:") {
+        plain.to_owned()
+    } else {
+        return Err(Error(
+            "BAD_NOTE",
+            "请使用 text:备注内容，清空请传 text:。".into(),
+        ));
+    };
+    let note = text.trim();
+    if note.encode_utf16().count() > 120 || note.chars().any(char::is_control) {
+        return Err(Error(
+            "BAD_NOTE",
+            "请输入不超过 120 个字符的单行备注。".into(),
+        ));
+    }
+    let path = profile(home, name)?;
+    let _lock = plans_lock(home)?;
+    if !path.symlink_metadata()?.is_file() {
+        return Err(conflict());
+    }
+    let before = Snapshot::load(&path)?;
+    if crate::edit::revision(&before.raw) != rev {
+        return Err(conflict());
+    }
+    let (base, _) = split_note(&before.raw)?;
+    let mut raw = base.to_owned();
+    if !note.is_empty() {
+        use std::fmt::Write;
+        raw.push_str(NOTE_START);
+        for byte in note.as_bytes() {
+            write!(raw, "{byte:02x}").unwrap();
+        }
+        raw.push_str("-->");
+    }
+    if raw != before.raw {
+        if raw.len() > 4 * 1024 * 1024 {
+            return Err(Error("TOO_LARGE", "添加备注后文件会超过 4 MiB".into()));
+        }
+        crate::config::parse(&raw)?;
+        store(&path, raw.as_bytes(), true, Some((&path, &before.raw)))?;
+    }
+    Ok(crate::edit::revision(&raw))
+}
+
 fn plans_lock(home: &Path) -> Result<File> {
     crate::guard::ensure_idle()?;
     let dir = home.join("profiles");
@@ -171,9 +248,10 @@ pub fn recycled(home: &Path) -> Result<Vec<serde_json::Value>> {
                 && let Some(id) = file.to_str().and_then(|f| f.strip_suffix(".xml"))
                 && let Ok((_, name, time)) = bin_item(home, id)
             {
-                let revision = crate::edit::revision(&read(&entry.path())?);
+                let raw = read(&entry.path())?;
+                let revision = crate::edit::revision(&raw);
                 items.push(
-                    serde_json::json!({"id":id, "name":name, "time":time,"revision":revision}),
+                    serde_json::json!({"id":id, "name":name, "time":time,"revision":revision,"note":profile_note(&raw)}),
                 );
             }
         }

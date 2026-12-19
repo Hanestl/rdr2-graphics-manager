@@ -106,18 +106,14 @@ fn apply(
         }
     }
     let switching = writes.contains_key(DLSS) || writes.contains_key(FSR);
+    // Leaving FSR must not accidentally activate its dormant DLSS pair.
+    if writes.get(FSR) == Some(&"0") && current(fields, DLSS) == Some("0") {
+        writes.entry(DLSS).or_insert("0");
+    }
     if let Some(index) = writes.get(DLSS) {
-        writes.insert(
-            QUALITY,
-            match *index {
-                "0" => "5",
-                "2" => "2",
-                "3" => "1",
-                "4" => "0",
-                "5" => "3",
-                _ => return Err(Error("UNSUPPORTED_EDIT", DLSS.into())),
-            },
-        );
+        let quality =
+            options::dlss_quality(index).ok_or_else(|| Error("UNSUPPORTED_EDIT", DLSS.into()))?;
+        writes.insert(QUALITY, quality);
     }
     let mut planned = fields.clone();
     for (&key, value) in &writes {
@@ -126,7 +122,11 @@ fn apply(
             .ok_or_else(|| Error("UNKNOWN_PATH", key.into()))?["value"] = Value::from(*value);
     }
     let mode = active(&planned);
-    if switching && mode.is_none() {
+    // FSR takes precedence when reading, but a draft must not enable both modes.
+    let conflict = mode == Some("fsr2")
+        && (writes.get(DLSS).is_some_and(|index| *index != "0")
+            || (!writes.contains_key(DLSS) && active(fields) == Some("dlss")));
+    if switching && (mode.is_none() || conflict) {
         return Err(Error("CONFLICTING_EDIT", "超分模式冲突或未知".into()));
     }
     let on = matches!(mode, Some("fsr2" | "dlss"));
@@ -189,28 +189,39 @@ fn apply(
     ))
 }
 
-/// Transfer only editable, portable fields known on both sides. Device, API and
-/// inactive sharpening settings remain local; DLSS is a logical two-field edit.
-pub fn transfer_entries(live: &Snapshot, profile: &Snapshot) -> Result<Vec<String>> {
-    let mut entries = Vec::new();
+/// Use exactly the same eligible fields for matching and applying profiles.
+fn portable_values<'a>(
+    live: &'a Snapshot,
+    profile: &'a Snapshot,
+) -> impl Iterator<Item = (&'a str, &'static str, &'static str)> {
     let target = active(&profile.fields);
-    for key in profile.fields.keys() {
+    profile.fields.keys().filter_map(move |key| {
         let key = key.as_str();
         if matches!(key, "advancedGraphics/API" | "video/windowed") {
-            continue;
+            return None;
         }
         if key == "graphics/dlssSharpen" && target != Some("dlss")
             || key == "graphics/fsr2Sharpen" && target != Some("fsr2")
             || (AA.iter().any(|(k, _)| *k == key) || key == "advancedGraphics/scalingMode")
                 && matches!(target, Some("dlss" | "fsr2"))
         {
-            continue;
+            return None;
         }
-        if let (Some(from), Some(to)) = (current(&live.fields, key), current(&profile.fields, key))
-            && from != to
-        {
-            entries.push(format!("{key}={to}"));
-        }
-    }
-    Ok(entries)
+        Some((
+            key,
+            current(&live.fields, key)?,
+            current(&profile.fields, key)?,
+        ))
+    })
+}
+
+pub(crate) fn has_shared_setting(live: &Snapshot, profile: &Snapshot) -> bool {
+    portable_values(live, profile).next().is_some()
+}
+
+pub fn transfer_entries(live: &Snapshot, profile: &Snapshot) -> Result<Vec<String>> {
+    Ok(portable_values(live, profile)
+        .filter(|(_, from, to)| from != to)
+        .map(|(key, _, to)| format!("{key}={to}"))
+        .collect())
 }

@@ -321,6 +321,49 @@ pub fn merged(live: &Snapshot, profile: &Snapshot) -> Result<Snapshot> {
     Ok(edit::batch(live, &entries)?.0)
 }
 
+/// Compare every saved profile to the same live snapshot, using the apply rules.
+pub fn profile_matches(home: &Path, live: &Snapshot) -> Result<serde_json::Value> {
+    use serde_json::json;
+
+    let mut items = Vec::new();
+    for name in store::list(home)? {
+        let compare = || -> Result<_> {
+            let path = store::profile(home, &name)?;
+            let profile = Snapshot::load(&path)?;
+            if !edit::has_shared_setting(live, &profile) {
+                return Err(Error("NO_SHARED_SETTINGS", "没有可比较的画质设置".into()));
+            }
+            let result = merged(live, &profile)?;
+            let mut row = config::diff(&live.fields, &result.fields);
+            row["note"] = json!(store::profile_note(&profile.raw));
+            let modified = path
+                .metadata()
+                .and_then(|m| m.modified())
+                .ok()
+                .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok());
+            row["modifiedMs"] = json!(modified.map(|d| d.as_millis() as u64));
+            row["revision"] = json!(edit::revision(&profile.raw));
+            Ok(row)
+        };
+        let mut row = match compare() {
+            Ok(row) => row,
+            Err(Error(code, message)) => json!({"issue":code,"message":message}),
+        };
+        row["name"] = json!(name);
+        items.push(row);
+    }
+    items.sort_by_key(|row| row["count"].as_u64().unwrap_or(u64::MAX));
+    let matches = items.iter().filter(|row| row["count"] == 0).count();
+    let failed = items
+        .iter()
+        .filter(|row| row.get("issue").is_some())
+        .count();
+    Ok(json!({
+        "liveRevision":edit::revision(&live.raw),"items":items,
+        "matched":matches,"unavailable":failed
+    }))
+}
+
 pub fn apply(
     home: &Path,
     target: &Path,

@@ -166,8 +166,16 @@ pub(super) fn spec(key: &str) -> Option<Spec> {
         ),
         DLSS => Spec::new(
             attr,
-            &["0", "2", "3", "4", "5"],
-            &["关闭", "质量", "平衡", "性能", "超高性能"],
+            &["0", "1", "2", "3", "4", "5", "6"],
+            &[
+                "关闭",
+                "自动",
+                "超高质量",
+                "质量",
+                "平衡",
+                "性能",
+                "超高性能",
+            ],
         ),
         FSR => Spec::new(
             attr,
@@ -194,8 +202,21 @@ pub(super) fn spec(key: &str) -> Option<Spec> {
     })
 }
 
-// Logical menu index, distinct from the literal XML. A06/A07: index 0 alone
-// is not off. B01: 5/0 persisted even with FSR active and DLSS unavailable.
+// B02: menu values are the saved indices. Only write the observed quality for each.
+pub(super) fn dlss_quality(index: &str) -> Option<&'static str> {
+    Some(match index {
+        "0" => "5",
+        "1" => "6",
+        "2" => "4",
+        "3" => "2",
+        "4" => "1",
+        "5" => "0",
+        "6" => "3",
+        _ => return None,
+    })
+}
+
+// Older files can encode the same selection differently. Leave unchanged pairs intact.
 fn dlss(fields: &Fields) -> Option<&'static str> {
     let d = val(fields, DLSS)?;
     let q = val(fields, QUALITY)?;
@@ -203,37 +224,29 @@ fn dlss(fields: &Fields) -> Option<&'static str> {
         return None;
     }
     match (d, q) {
-        ("0", "5") | ("5", "0") => Some("0"),
-        ("0" | "2", "2") => Some("2"),
-        ("3", "1") => Some("3"),
-        ("0" | "4", "0") => Some("4"),
-        ("5", "3") => Some("5"),
+        ("0" | "2", "2") => Some("3"),
+        ("3", "1") => Some("4"),
+        ("0" | "4", "0") => Some("5"),
+        ("5", "3") => Some("6"),
+        _ if dlss_quality(d)? == q => spec(DLSS)?.canonical(d),
         _ => None,
     }
 }
 
 pub(crate) fn active(fields: &Fields) -> Option<&'static str> {
-    let d = if fields.contains_key(DLSS) || fields.contains_key(QUALITY) {
-        dlss(fields)?
-    } else {
-        "0"
-    };
-    let f = if fields.contains_key(FSR) {
-        if fields[FSR]["storage"] != "@value" {
+    // B01: the game may leave a DLSS pair (notably 5/0) behind while using FSR.
+    if let Some(fsr) = fields.get(FSR) {
+        if fsr["storage"] != "@value" {
             return None;
         }
-        spec(FSR)?.canonical(val(fields, FSR)?)?
-    } else if fields.contains_key(DLSS) {
-        "0"
-    } else {
-        return None;
-    };
-    match (d, f) {
-        ("0", "0") => Some("off"),
-        ("0", _) => Some("fsr2"),
-        (_, "0") => Some("dlss"),
-        _ => None,
+        if spec(FSR)?.canonical(val(fields, FSR)?)? != "0" {
+            return Some("fsr2");
+        }
     }
+    if fields.contains_key(DLSS) || fields.contains_key(QUALITY) {
+        return Some(if dlss(fields)? == "0" { "off" } else { "dlss" });
+    }
+    fields.contains_key(FSR).then_some("off")
 }
 
 pub(super) fn current(fields: &Fields, key: &str) -> Option<&'static str> {
@@ -242,14 +255,18 @@ pub(super) fn current(fields: &Fields, key: &str) -> Option<&'static str> {
     if fields[key]["storage"] != rule.storage {
         return None;
     }
-    if key == DLSS || key == FSR {
+    if key == DLSS {
+        let index = dlss(fields)?;
+        return Some(if active(fields)? == "fsr2" {
+            "0"
+        } else {
+            index
+        });
+    }
+    if key == FSR {
         active(fields)?;
     }
-    if key == DLSS {
-        dlss(fields)
-    } else {
-        rule.canonical(value)
-    }
+    rule.canonical(value)
 }
 
 pub fn choices(fields: &Fields, key: &str) -> &'static [&'static str] {
@@ -259,6 +276,9 @@ pub fn choices(fields: &Fields, key: &str) -> &'static [&'static str] {
 }
 
 pub(crate) fn describe(fields: &Fields, key: &str, row: &mut Value) {
+    if let Some((_, forced)) = AA.iter().find(|(id, _)| *id == key) {
+        row["forcedAA"] = json!(forced);
+    }
     let choices = choices(fields, key);
     row["choices"] = json!(choices);
     let selected: Option<&str> = current(fields, key);

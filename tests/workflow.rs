@@ -85,6 +85,97 @@ fn preview_matches_deployment_and_backup_is_exact() {
 }
 
 #[test]
+fn matches_rank_only_applicable_changes_and_isolate_bad_profiles() {
+    let dir = std::env::temp_dir().join(format!(
+        "rdr2gm-match-{}-{}",
+        std::process::id(),
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    let raw = concat!(
+        "<rage__fwuiSystemSettingsCollection><version value='37'/>",
+        "<graphics><textureQuality>kSettingLevel_Low</textureQuality></graphics>",
+        "<advancedGraphics><API>kSettingAPI_DX12</API></advancedGraphics>",
+        "</rage__fwuiSystemSettingsCollection>"
+    );
+    let live = Snapshot {
+        fields: parse(raw).unwrap(),
+        raw: raw.into(),
+        readonly: true,
+    };
+    let report = || deploy::profile_matches(&dir, &live).unwrap();
+    assert_eq!(report()["items"], serde_json::json!([]));
+    fs::create_dir_all(dir.join("profiles")).unwrap();
+    let profile = |name| store::profile(&dir, name).unwrap();
+    fs::write(profile("A"), raw.replace("Low", "High")).unwrap();
+    fs::write(profile("B"), raw.replace("DX12", "Vulkan")).unwrap();
+    fs::write(profile("C"), raw).unwrap();
+    fs::write(profile("D"), "<broken").unwrap();
+    fs::write(profile("E"), raw.replace("textureQuality", "other")).unwrap();
+    let result = report();
+    assert_eq!(result["matched"], 2);
+    assert_eq!(result["unavailable"], 2);
+    let rows = &result["items"];
+    assert_eq!(rows[0]["name"], "B");
+    assert!(rows[0]["modifiedMs"].is_u64());
+    assert_eq!(rows[1]["name"], "C");
+    assert_eq!(rows[2]["count"], 1);
+    let change = &rows[2]["changes"][0];
+    assert_eq!(change["before"]["value"], "kSettingLevel_Low");
+    assert_eq!(change["after"]["value"], "kSettingLevel_High");
+    assert_eq!(rows[3]["issue"], "INVALID_XML");
+    assert_eq!(rows[4]["issue"], "NO_SHARED_SETTINGS");
+    assert!(!dir.join("backups").exists());
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn notes_follow_the_file_and_never_change_graphics() {
+    use store::PlanAction::{Recover, Rename, Trash};
+    let dir = std::env::temp_dir().join(format!(
+        "rdr2gm-note-{}-{}",
+        std::process::id(),
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    let raw = concat!(
+        "<rage__fwuiSystemSettingsCollection><version value='37'/>",
+        "<graphics><textureQuality>kSettingLevel_Low</textureQuality></graphics>",
+        "<advancedGraphics><API>kSettingAPI_DX12</API></advancedGraphics>",
+        "</rage__fwuiSystemSettingsCollection><!-- keep -->\r\n"
+    );
+    fs::create_dir_all(dir.join("profiles")).unwrap();
+    let path = store::profile(&dir, "A").unwrap();
+    fs::write(&path, raw).unwrap();
+    let rev = edit::revision(raw);
+    let text = "雨夜 -- <街景> & 拍照";
+    let r = store::annotate(&dir, "A", &rev, &format!("text:{text}")).unwrap();
+    assert!(store::annotate(&dir, "A", &rev, "text:old").is_err());
+    assert!(store::annotate(&dir, "A", &r, &format!("text:{}", "a".repeat(121))).is_err());
+    let plan = Snapshot::load(&path).unwrap();
+    assert_eq!(store::profile_note(&plan.raw), text);
+    assert_eq!(plan.fields, parse(raw).unwrap());
+    let copy = store::save_profile(&dir, "copy", &plan).unwrap();
+    store::move_plan(&dir, "A", &r, Rename("B")).unwrap();
+    let id = store::move_plan(&dir, "B", &r, Trash).unwrap();
+    assert_eq!(store::recycled(&dir).unwrap()[0]["note"], text);
+    fs::write(&path, raw).unwrap();
+    store::move_plan(&dir, &id, &r, Recover("C")).unwrap();
+    assert_eq!(store::annotate(&dir, "C", &r, "text:").unwrap(), rev);
+    assert_eq!(
+        fs::read_to_string(store::profile(&dir, "C").unwrap()).unwrap(),
+        raw
+    );
+    assert_eq!(fs::read_to_string(copy).unwrap(), plan.raw);
+    assert_eq!(fs::read_to_string(path).unwrap(), raw);
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
 fn recycle_preserves_both_versions_and_never_overwrites() {
     use store::PlanAction::{Recover, Rename, Trash};
     let home = std::env::temp_dir().join(format!(
@@ -183,4 +274,116 @@ fn recovery_preview_checks_both_files_and_handles_unreadable_live_xml() {
     assert_eq!(fs::read_to_string(copy).unwrap(), "<broken>");
     assert_eq!(fs::read_to_string(&live).unwrap(), raw);
     fs::remove_dir_all(home).unwrap();
+}
+
+fn upscale(index: &str, quality: &str, fsr: &str) -> Snapshot {
+    let raw = format!(
+        r#"<rage__fwuiSystemSettingsCollection><version value="37"/><graphics>
+        <dlssIndex value="{index}"/><dlssQuality value="{quality}"/><fsr2Index value="{fsr}"/>
+        <dlssSharpen value="0.250000"/><taa>kSettingLevel_High</taa>
+        <fxaaEnabled value="false"/><msaa value="0"/></graphics></rage__fwuiSystemSettingsCollection>"#
+    );
+    Snapshot {
+        fields: parse(&raw).unwrap(),
+        raw,
+        readonly: false,
+    }
+}
+
+fn dlss_row(source: &Snapshot) -> serde_json::Value {
+    let model = rdr2gm::menu::menu(&rdr2gm::catalog(), &source.fields, &Default::default());
+    model["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["id"] == "graphics/dlssIndex")
+        .unwrap()
+        .clone()
+}
+
+#[test]
+fn b02_menu_round_trips_through_saved_profiles() {
+    let home = std::env::temp_dir().join(format!(
+        "rdr2gm-b02-{}-{}",
+        std::process::id(),
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    let mut source = upscale("0", "5", "0");
+    let row = dlss_row(&source);
+    assert_eq!(
+        row["choices"],
+        serde_json::json!(["0", "1", "2", "3", "4", "5", "6"])
+    );
+    for (index, quality, label) in [
+        ("1", "6", "自动"),
+        ("2", "4", "超高质量"),
+        ("3", "2", "质量"),
+        ("4", "1", "平衡"),
+        ("5", "0", "性能"),
+        ("6", "3", "超高性能"),
+        ("0", "5", "关闭"),
+    ] {
+        assert_eq!(row["choiceLabels"][index.parse::<usize>().unwrap()], label);
+        let (draft, _) = edit::preview(&source, "graphics/dlssIndex", index).unwrap();
+        assert_eq!(draft.raw, upscale(index, quality, "0").raw);
+        let saved = store::save_profile(&home, &format!("B02-{index}"), &draft).unwrap();
+        let profile = Snapshot::load(&saved).unwrap();
+        assert_eq!(dlss_row(&profile)["current"], index);
+        assert_eq!(deploy::merged(&source, &profile).unwrap().raw, draft.raw);
+        source = profile;
+    }
+    fs::remove_dir_all(home).unwrap();
+}
+
+#[test]
+fn dlss_legacy_pairs_are_not_rewritten_until_the_selection_changes() {
+    let off = upscale("0", "5", "0");
+    for (d, q, logical) in [
+        ("2", "2", "3"),
+        ("0", "2", "3"),
+        ("0", "0", "5"),
+        ("3", "1", "4"),
+        ("4", "0", "5"),
+        ("5", "3", "6"),
+    ] {
+        let old = upscale(d, q, "0");
+        assert_eq!(dlss_row(&old)["current"], logical);
+        let (same, _) = edit::preview(&old, "graphics/dlssIndex", logical).unwrap();
+        assert_eq!(same.raw, old.raw);
+        assert_eq!(
+            deploy::merged(&off, &old).unwrap().raw,
+            upscale(logical, q, "0").raw
+        );
+    }
+}
+
+#[test]
+fn fsr_masks_dormant_dlss_and_switches_without_reviving_it() {
+    let fsr = upscale("5", "0", "2");
+    let off = upscale("0", "5", "0");
+    let performance = upscale("5", "0", "0");
+    assert_eq!(dlss_row(&fsr)["current"], "0");
+    assert_eq!(
+        rdr2gm::menu::mode(&rdr2gm::catalog(), &fsr.fields)["active"],
+        "fsr2"
+    );
+    assert_eq!(deploy::merged(&fsr, &off).unwrap().raw, off.raw);
+    assert_eq!(
+        deploy::merged(&fsr, &performance).unwrap().raw,
+        performance.raw
+    );
+    assert_eq!(
+        deploy::merged(&performance, &fsr).unwrap().raw,
+        upscale("0", "5", "2").raw
+    );
+    assert!(edit::batch(&off, &["graphics/fsr2Index=2", "graphics/dlssIndex=5"]).is_err());
+    let (draft, _) = edit::batch(
+        &performance,
+        &["graphics/dlssIndex=0", "graphics/dlssSharpen=0.75"],
+    )
+    .unwrap();
+    assert_eq!(draft.raw, off.raw.replace("0.250000", "0.750000"));
 }
