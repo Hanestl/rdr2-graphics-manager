@@ -1,6 +1,18 @@
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
 [Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
+# The WPF host is powershell.exe. Give this process its own taskbar group before creating the window.
+Add-Type -AssemblyName System.Drawing
+$shellApi=@'
+ [System.Runtime.InteropServices.DllImport("shell32.dll", CharSet=System.Runtime.InteropServices.CharSet.Unicode, ExactSpelling=true)]
+ public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
+ [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint="SendMessageW", ExactSpelling=true)]
+ public static extern System.IntPtr SendMessage(System.IntPtr window, uint message, System.IntPtr wParam, System.IntPtr lParam);
+'@
+try {
+ Add-Type -Namespace Rdr2GM -Name Shell -MemberDefinition $shellApi
+ $script:appIdSet=([Rdr2GM.Shell]::SetCurrentProcessExplicitAppUserModelID("Hanestl.RDR2GM.Desktop") -eq 0)
+} catch {$script:appIdSet=$false}
 [xml]$layout=@'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="荒野大镖客 2 · 画质管理器" Background="#0D0D0D" Foreground="#F0EEE9" Width="1280" Height="810" MinWidth="900" MinHeight="590" WindowStartupLocation="CenterScreen" FontFamily="Microsoft YaHei UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
 <Window.Resources>
@@ -86,8 +98,10 @@ Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
     <ScrollViewer Name="HelpScroll" VerticalScrollBarVisibility="Auto"><Grid Margin="0,0,14,16">
      <Grid.Resources><Style TargetType="TextBlock" x:Key="body"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="FontSize" Value="16"/><Setter Property="LineHeight" Value="27"/><Setter Property="Foreground" Value="#D4CFC6"/><Setter Property="Margin" Value="0,6,0,20"/></Style><Style TargetType="TextBlock" x:Key="chapter"><Setter Property="FontSize" Value="20"/><Setter Property="Foreground" Value="#E9C797"/><Setter Property="TextWrapping" Value="Wrap"/></Style></Grid.Resources>
      <StackPanel Name="InfoPage">
-      <TextBlock Text="荒野大镖客 2 · 画质管理器" FontFamily="{StaticResource ink}" FontSize="27" TextWrapping="Wrap"/>
-      <TextBlock Style="{StaticResource body}" Text="想在日常游玩和拍照之间切换画质，又不想每次都重调一遍？把两套设置各存成一个方案，开游戏前选好要用的那套。"/>
+      <DockPanel Margin="0,0,0,8"><Image Source="{Binding Icon, RelativeSource={RelativeSource AncestorType=Window}}" Width="32" Height="32" Margin="0,0,12,0"/><TextBlock Text="荒野大镖客 2 · 画质管理器" FontFamily="{StaticResource ink}" FontSize="27" TextWrapping="Wrap"/></DockPanel>
+      <TextBlock Style="{StaticResource chapter}" Text="为什么做这个工具？"/>
+      <TextBlock Style="{StaticResource body}" Text="部分玩家在 DX12 下调整画质，点击应用时游戏会崩溃。这是我们做这款工具的初衷。你可以保留 DX12，退出游戏后在这里修改、预览并应用画质方案，再启动游戏。"/>
+      <TextBlock Style="{StaticResource body}" Text="无需再进游戏菜单保存。这个办法能避开那次操作，不能解决所有 DX12 崩溃。日常游玩和拍照也可以各存一套方案。"/>
       <TextBlock Style="{StaticResource chapter}" Text="版本更新"/>
       <TextBlock Name="UpdateText" Style="{StaticResource body}" Margin="0,6,0,10" Text="点击后查询 GitHub 上的最新正式版。"/>
       <WrapPanel Margin="0,0,0,26"><Button Name="CheckLatest" Background="#A41E17" Content="检查更新" Padding="18,9"/><Button Name="SeeReleases" Content="查看发布记录  ↗" Margin="10,0,0,0"/></WrapPanel>
@@ -97,7 +111,9 @@ Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
       <TextBlock Style="{StaticResource body}" Margin="0,20,0,0" FontSize="14" Text="玩家制作的独立工具，与 Rockstar Games 无隶属关系。"/>
      </StackPanel>
      <StackPanel Name="GuidePage" Visibility="Collapsed">
-      <TextBlock Style="{StaticResource chapter}" Text="先保存，再应用"/><TextBlock Style="{StaticResource body}" Text="退出游戏和启动器。调整画质后按 Ctrl+S 核对变化，给方案起个名字。想让它生效，到「方案与工具」选择应用，确认后再启动游戏。"/>
+      <TextBlock Style="{StaticResource chapter}" Text="DX12 下保存画质时崩溃怎么办？"/>
+      <TextBlock Style="{StaticResource body}" Text="完全退出游戏和启动器，保留 DX12。先在管理器里调好画质，按 Ctrl+S 核对差异并保存方案。再从「方案与工具」应用到游戏，看到成功提示后启动游戏即可。无需进游戏再次点击应用。"/>
+      <TextBlock Style="{StaticResource chapter}" Text="为什么保存后没有变化？"/><TextBlock Style="{StaticResource body}" Text="保存只会更新本地方案。选择「应用到游戏」才会写入游戏配置。应用时会保留本机的图形 API、显示设备和分辨率。"/>
       <TextBlock Style="{StaticResource chapter}" Text="保留一套满意的设置"/><TextBlock Style="{StaticResource body}" Text="用 Ctrl+Shift+S 另存一份再试新设置。管理器会在应用前备份当前配置，可在「方案与工具」中恢复。恢复会替换整份配置。"/>
       <TextBlock Style="{StaticResource chapter}" Text="游戏里改了却存不住？"/><TextBlock Style="{StaticResource body}" Text="检查只读保护。要让游戏保存新设置，先退出游戏，再在「方案与工具」中解除只读。移动管理器时，记得带上旁边的 rdr2gm-data 文件夹，里面有你的方案和备份。"/>
       <TextBlock Style="{StaticResource chapter}" Text="常用快捷键"/><TextBlock Style="{StaticResource body}" Text="↑ ↓  选择设置　　← →  调档　　Ctrl+F  搜索&#10;Ctrl+Z  撤销　　Ctrl+Y  重做　　Esc  返回　　F1  帮助"/>
@@ -117,6 +133,11 @@ Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
 </Grid></Window>
 '@
 $win=[Windows.Markup.XamlReader]::Load([Xml.XmlNodeReader]::new($layout))
+$appIcon=[Drawing.Icon]::ExtractAssociatedIcon($env:RDR2GM_APP)
+try {
+ $win.Icon=[Windows.Interop.Imaging]::CreateBitmapSourceFromHIcon($appIcon.Handle,[Windows.Int32Rect]::Empty,[Windows.Media.Imaging.BitmapSizeOptions]::FromEmptyOptions())
+ $win.Icon.Freeze()
+} finally { $appIcon.Dispose() }
 foreach($n in $layout.SelectNodes('//*[@Name]')){Set-Variable -Scope Script -Name $n.GetAttribute('Name') -Value $win.FindName($n.GetAttribute('Name'))}
 $win.Width=[Math]::Min($win.Width,[Windows.SystemParameters]::WorkArea.Width-16);$win.Height=[Math]::Min($win.Height,[Windows.SystemParameters]::WorkArea.Height-16)
 $script:busy=$false;$script:showAll=$false;$script:blocked=$true;$script:menuRows=@()
@@ -546,6 +567,7 @@ function Close-Review {
 function Open-Review($heading,$hint,$body,$words=$null,$warning=""){
  $Naming.Visibility="Collapsed";$ReviewRows.Children.Clear();$ReviewHeading.Text=$heading;$ReviewHint.Text=$hint;$ReviewBody.Text=$body
  $script:writeRequest=$words;$ReviewWarning.Text=$warning
+ if($words -and $words[0] -eq "apply" -and $script:gameApi -eq "kSettingAPI_DX12"){$ReviewWarning.Text+="`n当前使用 DX12。应用成功后直接启动游戏即可，无需在游戏内再次保存画质。"}
  $Proceed.Content="确认$heading";$Proceed.Visibility=if($words){"Visible"}else{"Collapsed"}
  $Workspace.IsEnabled=$false;$Review.Visibility="Visible";$ReviewScroll.ScrollToTop();[void]$ReviewClose.Focus()
 }
@@ -616,7 +638,7 @@ $Proceed.add_Click({Guard {
   if(!(Check-Game)){return}
  }
  $result=Core $words;if(!$result.ok){throw "操作结果未知，请重新读取。"}
- try{Reload $script:activePlan;$Notice.Text="${verb}成功，已重新读取配置。"}catch{Set-Conflict;$Notice.Text="${verb}成功，请手动重新读取："+$_.Exception.Message}
+ try{Reload $script:activePlan;$Notice.Text=if($words[0] -eq "apply" -and $script:gameApi -eq "kSettingAPI_DX12"){"已应用。直接启动游戏即可，无需在 DX12 菜单再次保存。"}else{"${verb}成功，已重新读取配置。"}}catch{Set-Conflict;$Notice.Text="${verb}成功，请手动重新读取："+$_.Exception.Message}
 }})
 $Rescue.add_Click({
  if(!$RescueList.SelectedItem -or !(Check-Game)){return}
@@ -639,6 +661,7 @@ function Start-Manager {
    $words+=$chosen
   }
   $ready=Core $words
+  $script:gameApi=$ready.model.api
   if($ready.issue){
    Pause-App $ready.message
    if($ready.issue -eq "SETTINGS_INVALID"){
@@ -702,7 +725,29 @@ function Test-Interaction {
  Help-Tab $GoAI;Set-GoalText $AimSpeed
  Render-Sample 1024 660 ($env:RDR2GM_SAMPLES+"-agent")
  if(!$PromptText.Text.Contains("流畅优先") -or !(Core @("agent","help")).guide.Contains("apply preview")){throw "agent guide"}
- Show-Version "v0.10.0";if(!$UpdateText.Text.Contains("0.10.0")){throw "version ordering"}
+ if(!$script:appIdSet -or !$win.Icon -or $win.Icon.PixelWidth -lt 16){throw "desktop identity or icon missing"}
+ $originalApi=$script:gameApi
+ try {
+  $script:gameApi="kSettingAPI_DX12"
+  Open-Review "完整配置对比" "方案 → 游戏" "只读对比"
+  if($script:writeRequest -or $ReviewWarning.Text){throw "comparison must stay read-only"}
+  Close-Review
+  foreach($testApi in @("kSettingAPI_DX12","kSettingAPI_Vulkan")){
+   $script:gameApi=$testApi
+   Open-Review "应用方案" "游戏当前值 → 应用后" "示例" @("apply") "备份"
+   if($ReviewWarning.Text.Contains("DX12") -ne ($testApi -eq "kSettingAPI_DX12")){throw "wrong API tip"}
+   Close-Review
+  }
+ } finally { $script:gameApi=$originalApi }
+ $hwnd=[Windows.Interop.WindowInteropHelper]::new($win).EnsureHandle()
+ foreach($kind in @(0,1)){
+  $hicon=[Rdr2GM.Shell]::SendMessage($hwnd,0x007F,[IntPtr]$kind,[IntPtr]::Zero)
+  if($hicon -eq [IntPtr]::Zero){throw "window icon missing: $kind"}
+ }
+ Write-Output "window icons, comparison and DX12/Vulkan OK"
+ $testVersion=[version]$appInfo.version
+ $nextVersion="v$($testVersion.Major).$($testVersion.Minor+1).0"
+ Show-Version $nextVersion;if(!$UpdateText.Text.Contains($nextVersion.Substring(1))){throw "version ordering"}
  Show-Version ("v"+$appInfo.version);if(!$UpdateText.Text.Contains("最新正式版")){throw "current release"}
  Leave-HelpPage
  if($script:pending.Count -ne 1 -or $Workspace.Visibility -ne "Visible"){throw "help reset draft"}

@@ -2,7 +2,11 @@
 
 [下载 Windows 便携版](https://github.com/Hanestl/rdr2-graphics-manager/releases/latest) · [AI 与命令行指南](AGENT-CLI.md) · [反馈问题](https://github.com/Hanestl/rdr2-graphics-manager/issues)
 
-把日常游玩和拍照用的画质分别存成方案。切换时先看清哪些选项会变，再应用到游戏。应用前会自动备份当前配置。
+**在 DX12 下，一保存画面设置就崩溃？** 这正是我们做这个工具的起因。部分玩家在《荒野大镖客 2》中选择 DirectX 12 后，调整画质并点击应用时可能遇到游戏崩溃。
+
+你可以保留 DX12，完全退出游戏后，在管理器里调整画质，**保存方案 → 方案与工具 → 应用方案**，再启动游戏。无需回到游戏菜单重新保存。这个方法避开了游戏内的保存操作，不能保证解决所有 DX12 崩溃。
+
+也可以分别保存日常游玩和拍照方案，切换前先核对差异。应用前会自动备份当前配置。
 
 **Windows 11 x64** · 适配版本 37 的 UTF-8 游戏配置。将发布页的程序放进可写目录，完全退出游戏后双击打开。无需安装 Rust。
 
@@ -22,12 +26,12 @@
 
 按 `F1` →「与 AI 协作」，选择均衡、流畅优先或画质优先，将提示词发给能在本机运行命令的 AI 助手。提示词含本机程序路径，管理器不会连接 AI 服务。
 
-PowerShell：`& .\RDR2GM-0.9.0.exe agent help | Out-String` 读取内嵌指南，`help` 返回命令表。请先预览并核对差异，详见[分步示例](AGENT-CLI.md)。
+PowerShell：`& .\RDR2GM-0.10.0.exe agent help | Out-String` 读取内嵌指南，`help` 返回命令表。请先预览并核对差异，详见[分步示例](AGENT-CLI.md)。
 
 ## 适用范围与开发
 
 应用方案只转移支持的画质设置。显卡描述、显示设备、分辨率和图形 API 等机器相关信息保留本机值。未识别项默认保留。原版菜单可见性与实际渲染能力可能不同；显示偏好只影响界面。程序不检测或修改第三方工具。
 
-在 Windows 的 Rust MSVC 工具链中运行 `cargo test --locked`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo build --locked --release`。发布程序由 Rust 核心和内嵌 Windows PowerShell/WPF 界面组成。
+在 Windows 的 Rust MSVC 工具链和 Windows SDK（含 rc.exe）中运行 `cargo test --locked`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo build --locked --release`。发布程序由 Rust 核心和内嵌 Windows PowerShell/WPF 界面组成。
 
 玩家制作的独立工具，与 Rockstar Games 无隶属关系。

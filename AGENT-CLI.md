@@ -3,7 +3,7 @@
 适用于可执行文件所在版本。通过 `agent help` 获取本机内嵌副本，`help` 列出命令。以下为 Windows PowerShell 示例，先将 `$exe` 设为用户提供的实际路径。所有参数独立传递，不拼接命令文本。
 
 ```powershell
-$exe = (Resolve-Path '.\RDR2GM-0.9.0.exe').Path
+$exe = (Resolve-Path '.\RDR2GM-0.10.0.exe').Path
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 function Invoke-Rdr2GM {
   $reply = & $exe @args 2>&1 | Out-String
@@ -18,6 +18,8 @@ $m.items | Where-Object { $_.visible -and !$_.disabled -and $_.choices.Count } |
 ```
 
 ## 工作流
+
+如果玩家在 DX12 下保存画面设置时崩溃，请指导其退出游戏，在管理器中预览并应用方案。保留当前图形 API，无需进游戏再次保存，也不要求复现崩溃。
 
 1. 先明确用户的分辨率、目标帧率和优先项。游戏或启动器运行、进程检测失败时停止，不代替用户关游戏。`workspace` 首次可能记录安装目录和可见性基线；找不到游戏时用 `workspace 目录`。不改游戏文件。
 2. `choices` 是可提交的字符串，`choiceLabels` 是对应的中文选项。使用 `current`、`disabled` 和实际可选值，不从中文名称推算内部值。不要修改未知字段、设备、API 或手写 XML。
